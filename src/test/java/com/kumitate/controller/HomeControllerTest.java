@@ -2,6 +2,7 @@ package com.kumitate.controller;
 
 import com.kumitate.config.SecurityConfig;
 import com.kumitate.model.User;
+import com.kumitate.mapper.UserMapper;
 import com.kumitate.security.KumitateUser;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -28,9 +29,11 @@ class HomeControllerTest {
     @Autowired MockMvc mvc;
     @Autowired PasswordEncoder encoder;
     @MockitoBean UserDetailsService users;
+    @MockitoBean UserMapper mapper;
+    @MockitoBean com.kumitate.security.AccountRevisions revisions;
 
     private KumitateUser principal(String role) {
-        User record = new User(); record.setUsername("member"); record.setName("<名前>"); record.setRole(role); record.setPasswordHash("unused");
+        User record = new User(); record.setId(1L); record.setUsername("member"); record.setName("<名前>"); record.setRole(role); record.setPasswordHash("unused"); when(mapper.findById(1L)).thenReturn(record);
         return new KumitateUser(record);
     }
 
@@ -59,7 +62,7 @@ class HomeControllerTest {
     }
     @Test void loginNormalizesIdAndLogoutInvalidatesSession() throws Exception {
         String password = UUID.randomUUID().toString();
-        User record = new User(); record.setUsername("member"); record.setName("<名前>"); record.setRole("ADMIN"); record.setPasswordHash(encoder.encode(password));
+        User record = new User(); record.setId(1L); record.setUsername("member"); record.setName("<名前>"); record.setRole("ADMIN"); record.setPasswordHash(encoder.encode(password)); when(mapper.findById(1L)).thenReturn(record);
         when(users.loadUserByUsername("member")).thenReturn(new KumitateUser(record));
         MockHttpSession original = new MockHttpSession(); String previous = original.getId();
         var result = mvc.perform(post("/login").session(original).with(csrf()).param("username", " MEMBER ").param("password", password))

@@ -48,8 +48,9 @@ class SessionExpirationTest {
     void timeoutExpiresRealServerSession() throws Exception {
         String password = UUID.randomUUID().toString();
         User user = new User();
-        user.setUsername("sessiontest"); user.setName("Test"); user.setRole("USER"); user.setPasswordHash(encoder.encode(password));
+        user.setId(1L); user.setUsername("sessiontest"); user.setName("Test"); user.setRole("USER"); user.setPasswordHash(encoder.encode(password));
         when(mapper.findByUsername("sessiontest")).thenReturn(user);
+        when(mapper.findById(1L)).thenReturn(user);
         var cookies = new CookieManager();
         var client = HttpClient.newBuilder().cookieHandler(cookies).followRedirects(HttpClient.Redirect.NEVER).connectTimeout(Duration.ofSeconds(5)).build();
         String base = "http://127.0.0.1:" + port;

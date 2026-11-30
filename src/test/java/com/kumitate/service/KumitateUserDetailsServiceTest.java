@@ -10,7 +10,7 @@ import static org.mockito.Mockito.*;
 class KumitateUserDetailsServiceTest {
     @Test void mapsAllowedRolesAndRejectsUnknownRole() {
         var mapper = mock(UserMapper.class);
-        var service = new KumitateUserDetailsService(mapper);
+        var service = new KumitateUserDetailsService(mapper, mock(com.kumitate.security.AccountRevisions.class));
         for (String role : new String[]{"ADMIN", "USER"}) {
             User user = new User(); user.setUsername("member"); user.setName("name"); user.setPasswordHash("unused"); user.setRole(role);
             when(mapper.findByUsername("member")).thenReturn(user);

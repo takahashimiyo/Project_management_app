@@ -1,6 +1,9 @@
 package com.kumitate.config;
 
 import com.kumitate.security.LoginValidationFilter;
+import com.kumitate.security.AccountStateFilter;
+import com.kumitate.security.AccountRevisions;
+import com.kumitate.mapper.UserMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -14,7 +17,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 public class SecurityConfig {
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
-    @Bean SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    @Bean SecurityFilterChain securityFilterChain(HttpSecurity http, UserMapper users, AccountRevisions revisions) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.FORWARD, jakarta.servlet.DispatcherType.ERROR).permitAll()
                 .requestMatchers("/login", "/css/**", "/images/**", "/js/**").permitAll()
@@ -30,6 +33,7 @@ public class SecurityConfig {
             .logout(logout -> logout.logoutSuccessUrl("/login?logout").invalidateHttpSession(true).deleteCookies("JSESSIONID"))
             .sessionManagement(session -> session.sessionFixation(fixation -> fixation.changeSessionId()))
             .addFilterBefore(new LoginValidationFilter(), UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(new AccountStateFilter(users, revisions), org.springframework.security.web.access.intercept.AuthorizationFilter.class)
             .build();
     }
 }

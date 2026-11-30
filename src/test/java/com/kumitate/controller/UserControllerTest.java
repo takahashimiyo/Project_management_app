@@ -2,6 +2,7 @@ package com.kumitate.controller;
 
 import com.kumitate.config.SecurityConfig;
 import com.kumitate.model.User;
+import com.kumitate.mapper.UserMapper;
 import com.kumitate.security.KumitateUser;
 import com.kumitate.service.UserManagementService;
 import java.util.List;
@@ -24,7 +25,9 @@ import static org.hamcrest.Matchers.*;
 @WebMvcTest(UserController.class) @Import(SecurityConfig.class)
 class UserControllerTest {
  @Autowired MockMvc mvc; @MockitoBean UserManagementService service; @MockitoBean UserDetailsService details;
- KumitateUser principal(String role){User u=new User();u.setId(1L);u.setUsername("admin");u.setName("管理者");u.setRole(role);u.setPasswordHash("hidden-hash");return new KumitateUser(u);}
+ @MockitoBean UserMapper mapper;
+ @MockitoBean com.kumitate.security.AccountRevisions revisions;
+ KumitateUser principal(String role){User u=new User();u.setId(1L);u.setUsername("admin");u.setName("管理者");u.setRole(role);u.setPasswordHash("hidden-hash");when(mapper.findById(1L)).thenReturn(u);return new KumitateUser(u);}
  User record(){User u=new User();u.setId(2L);u.setUsername("staff");u.setName("<name>");u.setRole("USER");u.setPasswordHash("hidden-hash");return u;}
  @Test void accessAndRendering() throws Exception {
   when(service.all()).thenReturn(List.of(record()));when(service.get(2L)).thenReturn(record());
@@ -83,5 +86,21 @@ class UserControllerTest {
   }
   mvc.perform(post("/users").with(user(principal("ADMIN"))).with(csrf()).param("username","staff").param("name","").param("role","USER").param("password","plain-sensitive-test").param("passwordConfirmation","plain-sensitive-test"))
    .andExpect(status().isOk()).andExpect(content().string(not(containsString("plain-sensitive-test"))));
+ }
+ @Test void passwordChangeAccessValidationAndSecrets() throws Exception {
+  when(service.get(2L)).thenReturn(record());
+  mvc.perform(get("/users/2/password").with(user(principal("USER")))).andExpect(status().isForbidden());
+  mvc.perform(post("/users/2/password").with(user(principal("USER"))).with(csrf())).andExpect(status().isForbidden());
+  mvc.perform(post("/users/2/password").with(user(principal("ADMIN")))).andExpect(status().isForbidden());
+  mvc.perform(get("/users/2/password").with(user(principal("ADMIN")))).andExpect(status().isOk()).andExpect(content().string(not(containsString("hidden-hash"))));
+  mvc.perform(post("/users/2/password").with(user(principal("ADMIN"))).with(csrf()).param("newPassword","あ".repeat(25)).param("confirmation","secret-confirm"))
+   .andExpect(status().isOk()).andExpect(model().attributeHasFieldErrors("passwordChangeForm","newPassword","confirmation"))
+   .andExpect(content().string(not(containsString("secret-confirm")))).andExpect(content().string(not(containsString("あ".repeat(25)))));
+  mvc.perform(post("/users/2/password").with(user(principal("ADMIN"))).with(csrf()).param("newPassword","long-password").param("confirmation","long-password"))
+   .andExpect(redirectedUrl("/users/2"));
+  verify(service).changePassword(2L,1L,null,"long-password");
+  when(service.get(1L)).thenReturn(record());
+  mvc.perform(post("/users/1/password").with(user(principal("ADMIN"))).with(csrf()).param("newPassword","short").param("confirmation","different"))
+   .andExpect(model().attributeHasFieldErrors("passwordChangeForm","currentPassword","newPassword","confirmation"));
  }
 }

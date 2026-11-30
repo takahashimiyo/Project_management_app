@@ -7,6 +7,7 @@
     <select id="lockAllUsers" resultType="com.kumitate.model.User">SELECT id, role FROM users ORDER BY id FOR UPDATE</select>
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">INSERT INTO users (username, name, email, password_hash, role, created_by, updated_by) VALUES (#{username}, #{name}, #{email}, #{passwordHash}, #{role}, #{createdBy}, #{updatedBy})</insert>
     <update id="update">UPDATE users SET username=#{username}, name=#{name}, email=#{email}, role=#{role}, updated_by=#{updatedBy} WHERE id=#{id}</update>
+    <update id="updatePassword">UPDATE users SET password_hash=#{passwordHash}, updated_by=#{actorId} WHERE id=#{id}</update>
     <delete id="delete">DELETE FROM users WHERE id=#{id}</delete>
     <select id="countAssignments" resultType="int">SELECT (SELECT COUNT(*) FROM projects WHERE manager_id=#{id}) + (SELECT COUNT(*) FROM tasks WHERE assignee_id=#{id})</select>
 </mapper>

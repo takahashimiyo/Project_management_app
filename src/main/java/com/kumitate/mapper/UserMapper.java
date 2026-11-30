@@ -13,6 +13,7 @@ public interface UserMapper {
     List<User> lockAllUsers();
     int insert(User user);
     int update(User user);
+    int updatePassword(@Param("id") Long id, @Param("passwordHash") String passwordHash, @Param("actorId") Long actorId);
     int delete(@Param("id") Long id);
     int countAssignments(@Param("id") Long id);
 }

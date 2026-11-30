@@ -40,4 +40,20 @@ class UserManagementDatabaseTest {
   service.delete(id,admin.getId());assertNull(mapper.findById(id));
   User assigned=mapper.findByUsername("staff01");assertNotNull(assigned);assertThrows(UserManagementService.RuleException.class,()->service.delete(assigned.getId(),admin.getId()));
  }
+ @Test void passwordUpdatePersistsBcryptAndRollsBack(){
+  User admin=mapper.findByUsername("admin"); assertNotNull(admin);
+  UserForm form=new UserForm(); form.setUsername("test_"+UUID.randomUUID().toString().replace("-", "")); form.setName("テスト"); form.setRole("USER"); form.setPassword("old-password");
+  Long id=service.create(form,admin.getId());
+  service.changePassword(id,admin.getId(),null,"new-password");
+  String hash=mapper.findById(id).getPasswordHash();
+  assertTrue(encoder.matches("new-password",hash)); assertFalse(encoder.matches("old-password",hash));
+ }
+ @Test void changedPasswordControlsActualLogin() throws Exception {
+  User admin=mapper.findByUsername("admin");
+  UserForm form=new UserForm(); form.setUsername("test_"+UUID.randomUUID().toString().replace("-", "")); form.setName("テスト"); form.setRole("USER"); form.setPassword("old-password");
+  Long id=service.create(form,admin.getId()); service.changePassword(id,admin.getId(),null,"new-password");
+  var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+  mvc.perform(post("/login").with(csrf()).param("username",form.getUsername()).param("password","old-password")).andExpect(redirectedUrl("/login?error"));
+  mvc.perform(post("/login").with(csrf()).param("username",form.getUsername()).param("password","new-password")).andExpect(redirectedUrl("/dashboard"));
+ }
 }
