@@ -10,5 +10,8 @@ public interface ProjectMapper {
     List<Project> findAll();
     Project findById(@Param("id") Long id);
     int insert(Project project);
+    Project findByIdForUpdate(@Param("id") Long id);
+    int update(Project project);
+    int delete(@Param("id") Long id);
 
 }

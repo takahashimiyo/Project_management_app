@@ -28,12 +28,33 @@ public class ProjectController {
     @GetMapping("/{id}") public String detail(@PathVariable Long id, Model model){Project p=service.get(id);var tasks=service.tasks(id);model.addAttribute("record",p);model.addAttribute("manager",service.manager(p.getManagerId()));model.addAttribute("managers",service.managers());model.addAttribute("tasks",tasks);model.addAttribute("progress",ProjectService.progress(tasks));model.addAttribute("counts",tasks.stream().collect(Collectors.groupingBy(t -> t.getStatus(),Collectors.counting())));return "projects/detail";}
     @GetMapping("/new") public String form(Model model){ProjectForm form=new ProjectForm();form.setStatus("NOT_STARTED");model.addAttribute("projectForm",form);model.addAttribute("managers",service.managers());return "projects/form";}
     @PostMapping public String create(@Valid @ModelAttribute ProjectForm form, BindingResult errors, @AuthenticationPrincipal KumitateUser actor, Model model, RedirectAttributes flash){
+        validate(form,errors);
+        if(!errors.hasErrors()) try {Long id=service.create(form,actor.getId());flash.addFlashAttribute("success","プロジェクトを登録しました。");return "redirect:/projects/"+id;} catch(DataAccessException ex){errors.reject("database","登録できませんでした。時間をおいて再度お試しください。");}
+        model.addAttribute("managers",service.managers());return "projects/form";
+    }
+    @GetMapping("/{id}/edit") public String edit(@PathVariable Long id, Model model){
+        Project p=service.get(id); ProjectForm form=new ProjectForm();
+        form.setName(p.getName()); form.setClientName(p.getClientName()); form.setManagerId(p.getManagerId()); form.setStartDate(p.getStartDate()); form.setDueDate(p.getDueDate()); form.setStatus(p.getStatus()); form.setDescription(p.getDescription());
+        model.addAttribute("projectForm",form); model.addAttribute("editId",id); model.addAttribute("managers",service.managers()); return "projects/form";
+    }
+    @PostMapping("/{id}/edit") public String update(@PathVariable Long id, @Valid @ModelAttribute ProjectForm form, BindingResult errors, @AuthenticationPrincipal KumitateUser actor, Model model, RedirectAttributes flash){
+        service.get(id); validate(form,errors);
+        if(!errors.hasErrors()) try { service.update(id,form,actor.getId()); flash.addFlashAttribute("success","プロジェクトを更新しました。"); return "redirect:/projects/"+id; }
+        catch(ProjectService.RuleViolation ex){errors.reject("rule",ex.getMessage());}
+        catch(DataAccessException ex){errors.reject("database","更新できませんでした。時間をおいて再度お試しください。");}
+        model.addAttribute("editId",id); model.addAttribute("managers",service.managers()); return "projects/form";
+    }
+    @PostMapping("/{id}/delete") public String delete(@PathVariable Long id, RedirectAttributes flash){
+        try {service.delete(id); flash.addFlashAttribute("success","プロジェクトを削除しました。"); return "redirect:/projects";}
+        catch(ProjectService.RuleViolation ex){flash.addFlashAttribute("error",ex.getMessage());}
+        catch(DataAccessException ex){flash.addFlashAttribute("error","削除できませんでした。関連データを確認し、再度お試しください。");}
+        return "redirect:/projects/"+id;
+    }
+    private void validate(ProjectForm form, BindingResult errors){
         length(errors,"name",form.getName(),100); length(errors,"clientName",form.getClientName(),100); length(errors,"description",form.getDescription(),1000);
         if(form.getStatus()!=null && !Set.of("NOT_STARTED","IN_PROGRESS","COMPLETED").contains(form.getStatus())) errors.rejectValue("status","invalid","ステータスを選択してください。");
         if(form.getStartDate()!=null && form.getDueDate()!=null && form.getDueDate().isBefore(form.getStartDate())) errors.rejectValue("dueDate","order","納期は開始日以降にしてください。");
         if(form.getManagerId()!=null && service.manager(form.getManagerId())==null) errors.rejectValue("managerId","invalid","登録済みの担当者を選択してください。");
-        if(!errors.hasErrors()) try {Long id=service.create(form,actor.getId());flash.addFlashAttribute("success","プロジェクトを登録しました。");return "redirect:/projects/"+id;} catch(DataAccessException ex){errors.reject("database","登録できませんでした。時間をおいて再度お試しください。");}
-        model.addAttribute("managers",service.managers());return "projects/form";
     }
     private void length(BindingResult errors,String field,String value,int max){if(value!=null && value.codePointCount(0,value.length())>max) errors.rejectValue(field,"length",max+"文字以内で入力してください。");}
 }

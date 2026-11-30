@@ -3,6 +3,8 @@ package com.kumitate.controller;
 import com.kumitate.config.SecurityConfig;
 import com.kumitate.mapper.UserMapper;
 import com.kumitate.model.User;
+import com.kumitate.model.Project;
+import java.time.LocalDate;
 import com.kumitate.security.KumitateUser;
 import com.kumitate.security.AccountRevisions;
 import com.kumitate.service.ProjectService;
@@ -44,5 +46,22 @@ class ProjectControllerTest {
             .andExpect(model().attributeHasFieldErrors("projectForm","name","managerId","dueDate","status"));
         mvc.perform(post("/projects").with(user(principal("ADMIN"))).with(csrf()).param("name","a".repeat(101)).param("startDate","invalid").param("clientName","b".repeat(101)).param("description","c".repeat(1001)))
             .andExpect(model().attributeHasFieldErrors("projectForm","name","clientName","description","startDate","dueDate","managerId","status"));
+    }
+    @Test void editDeleteAccessAndValidation() throws Exception {
+        Project p=new Project(); p.setId(42L); p.setName("既存案件"); p.setManagerId(1L); p.setStartDate(LocalDate.parse("2026-12-01")); p.setDueDate(LocalDate.parse("2026-12-31")); p.setStatus("NOT_STARTED");
+        when(service.get(42L)).thenReturn(p); when(service.manager(1L)).thenReturn(new User());
+        mvc.perform(get("/projects/42/edit")).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/projects/42/edit").with(user(principal("USER")))).andExpect(status().isForbidden());
+        mvc.perform(get("/projects/42/edit").with(user(principal("ADMIN")))).andExpect(status().isOk()).andExpect(model().attributeExists("projectForm"));
+        mvc.perform(post("/projects/42/delete").with(user(principal("USER"))).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(post("/projects/42/delete").with(user(principal("ADMIN")))).andExpect(status().isForbidden());
+        mvc.perform(post("/projects/42/edit").with(user(principal("ADMIN"))).with(csrf()).param("name"," ").param("managerId","999").param("startDate","bad").param("status","BAD"))
+            .andExpect(model().attributeHasFieldErrors("projectForm","name","managerId","startDate","dueDate","status"));
+        mvc.perform(post("/projects/42/edit").with(user(principal("ADMIN"))).with(csrf()).param("name","変更").param("managerId","1").param("startDate","2026-12-01").param("dueDate","2026-12-31").param("status","IN_PROGRESS"))
+            .andExpect(redirectedUrl("/projects/42")).andExpect(flash().attributeExists("success"));
+        doThrow(new ProjectService.RuleViolation("関連タスクが存在するため削除できません。")).when(service).delete(42L);
+        mvc.perform(post("/projects/42/delete").with(user(principal("ADMIN"))).with(csrf())).andExpect(redirectedUrl("/projects/42")).andExpect(flash().attributeExists("error"));
+        when(service.get(999L)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
+        mvc.perform(get("/projects/999/edit").with(user(principal("ADMIN")))).andExpect(status().isNotFound());
     }
 }

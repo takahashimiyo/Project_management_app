@@ -23,7 +23,7 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/css/**", "/images/**", "/js/**").permitAll()
                 .requestMatchers("/users", "/users/**").hasRole("ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/projects", "/projects/**").hasRole("ADMIN")
-                .requestMatchers("/projects/new").hasRole("ADMIN")
+                .requestMatchers("/projects/new", "/projects/*/edit", "/projects/*/delete").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/dashboard", true).failureHandler((request, response, exception) -> {
                 if (exception instanceof org.springframework.security.authentication.AuthenticationServiceException) response.sendError(500);

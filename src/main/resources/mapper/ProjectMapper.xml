@@ -3,6 +3,9 @@
 <mapper namespace="com.kumitate.mapper.ProjectMapper">
     <select id="findAll" resultType="com.kumitate.model.Project">SELECT * FROM projects ORDER BY due_date, id</select>
     <select id="findById" resultType="com.kumitate.model.Project">SELECT * FROM projects WHERE id = #{id}</select>
+    <select id="findByIdForUpdate" resultType="com.kumitate.model.Project">SELECT * FROM projects WHERE id = #{id} FOR UPDATE</select>
+    <update id="update">UPDATE projects SET name=#{name}, client_name=#{clientName}, manager_id=#{managerId}, start_date=#{startDate}, due_date=#{dueDate}, status=#{status}, description=#{description}, updated_by=#{updatedBy}, updated_at=CURRENT_TIMESTAMP WHERE id=#{id}</update>
+    <delete id="delete">DELETE FROM projects WHERE id=#{id}</delete>
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">INSERT INTO projects (name, client_name, manager_id, start_date, due_date, status, description, created_by, updated_by) VALUES (#{name}, #{clientName}, #{managerId}, #{startDate}, #{dueDate}, #{status}, #{description}, #{createdBy}, #{updatedBy})</insert>
 
 </mapper>

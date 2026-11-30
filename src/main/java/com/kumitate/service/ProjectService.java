@@ -26,6 +26,32 @@ public class ProjectService {
     public List<Task> allTasks(){return tasks.findAll();}
     public List<Task> tasks(Long id){return tasks.findByProjectId(id);}
     public static long progress(List<Task> tasks){return tasks.isEmpty() ? 0 : Math.round(100.0 * tasks.stream().filter(t -> "COMPLETED".equals(t.getStatus())).count() / tasks.size());}
+    public static class RuleViolation extends RuntimeException {
+        public RuleViolation(String message) { super(message); }
+    }
+    private Project lock(Long id) {
+        Project p=projects.findByIdForUpdate(id);
+        if(p==null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のプロジェクトが見つかりません。");
+        return p;
+    }
+    @Transactional
+    public void update(Long id, ProjectForm form, Long actorId) {
+        Project p=lock(id);
+        var related=tasks.findByProjectId(id);
+        if(related.stream().anyMatch(t -> t.getStartDate().isBefore(form.getStartDate()) || t.getDueDate().isAfter(form.getDueDate())))
+            throw new RuleViolation("関連タスクがプロジェクトの期間外になるため変更できません。");
+        if("COMPLETED".equals(form.getStatus()) && related.stream().anyMatch(t -> !"COMPLETED".equals(t.getStatus())))
+            throw new RuleViolation("未完了のタスクがあるため完了に変更できません。");
+        p.setName(form.getName()); p.setClientName(form.getClientName()); p.setManagerId(form.getManagerId());
+        p.setStartDate(form.getStartDate()); p.setDueDate(form.getDueDate()); p.setStatus(form.getStatus()); p.setDescription(form.getDescription()); p.setUpdatedBy(actorId);
+        projects.update(p);
+    }
+    @Transactional
+    public void delete(Long id) {
+        lock(id);
+        if(!tasks.findByProjectId(id).isEmpty()) throw new RuleViolation("関連タスクが存在するため削除できません。");
+        projects.delete(id);
+    }
     @Transactional
     public Long create(ProjectForm form, Long actorId){
         Project p=new Project(); p.setName(form.getName()); p.setClientName(form.getClientName()); p.setManagerId(form.getManagerId());
