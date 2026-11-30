@@ -1,0 +1,39 @@
+package com.kumitate.controller;
+
+import com.kumitate.form.ProjectForm;
+import com.kumitate.model.Project;
+import com.kumitate.security.KumitateUser;
+import com.kumitate.service.ProjectService;
+import jakarta.validation.Valid;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.springframework.dao.DataAccessException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/projects")
+public class ProjectController {
+    private final ProjectService service;
+    public ProjectController(ProjectService service){this.service=service;}
+    @ModelAttribute void layout(@AuthenticationPrincipal KumitateUser user, Model model){
+        model.addAttribute("displayName",user.getDisplayName()); model.addAttribute("roleLabel",user.getRoleLabel());
+        model.addAttribute("isAdmin","ADMIN".equals(user.getRole())); model.addAttribute("activeMenu","projects");
+    }
+    @GetMapping public String list(Model model){model.addAttribute("projects",service.all()); model.addAttribute("managers",service.managers()); model.addAttribute("progress",service.allTasks().stream().collect(Collectors.groupingBy(t -> t.getProjectId(), Collectors.collectingAndThen(Collectors.toList(),ProjectService::progress)))); return "projects/list";}
+    @GetMapping("/{id}") public String detail(@PathVariable Long id, Model model){Project p=service.get(id);var tasks=service.tasks(id);model.addAttribute("record",p);model.addAttribute("manager",service.manager(p.getManagerId()));model.addAttribute("managers",service.managers());model.addAttribute("tasks",tasks);model.addAttribute("progress",ProjectService.progress(tasks));model.addAttribute("counts",tasks.stream().collect(Collectors.groupingBy(t -> t.getStatus(),Collectors.counting())));return "projects/detail";}
+    @GetMapping("/new") public String form(Model model){ProjectForm form=new ProjectForm();form.setStatus("NOT_STARTED");model.addAttribute("projectForm",form);model.addAttribute("managers",service.managers());return "projects/form";}
+    @PostMapping public String create(@Valid @ModelAttribute ProjectForm form, BindingResult errors, @AuthenticationPrincipal KumitateUser actor, Model model, RedirectAttributes flash){
+        length(errors,"name",form.getName(),100); length(errors,"clientName",form.getClientName(),100); length(errors,"description",form.getDescription(),1000);
+        if(form.getStatus()!=null && !Set.of("NOT_STARTED","IN_PROGRESS","COMPLETED").contains(form.getStatus())) errors.rejectValue("status","invalid","ステータスを選択してください。");
+        if(form.getStartDate()!=null && form.getDueDate()!=null && form.getDueDate().isBefore(form.getStartDate())) errors.rejectValue("dueDate","order","納期は開始日以降にしてください。");
+        if(form.getManagerId()!=null && service.manager(form.getManagerId())==null) errors.rejectValue("managerId","invalid","登録済みの担当者を選択してください。");
+        if(!errors.hasErrors()) try {Long id=service.create(form,actor.getId());flash.addFlashAttribute("success","プロジェクトを登録しました。");return "redirect:/projects/"+id;} catch(DataAccessException ex){errors.reject("database","登録できませんでした。時間をおいて再度お試しください。");}
+        model.addAttribute("managers",service.managers());return "projects/form";
+    }
+    private void length(BindingResult errors,String field,String value,int max){if(value!=null && value.codePointCount(0,value.length())>max) errors.rejectValue(field,"length",max+"文字以内で入力してください。");}
+}

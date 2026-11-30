@@ -9,5 +9,6 @@ import org.apache.ibatis.annotations.Param;
 public interface ProjectMapper {
     List<Project> findAll();
     Project findById(@Param("id") Long id);
+    int insert(Project project);
 
 }

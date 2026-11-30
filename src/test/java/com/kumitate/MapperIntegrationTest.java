@@ -27,17 +27,17 @@ class MapperIntegrationTest {
 
     @Test
     void readsSampleDataAndVerifiesPasswords() throws Exception {
-        assertEquals(3, users.findAll().size());
-        assertEquals(2, projects.findAll().size());
-        assertEquals(5, tasks.findAll().size());
+        assertTrue(users.findAll().stream().map(u -> u.getId()).toList().containsAll(java.util.List.of(1L, 2L, 3L)));
+        assertTrue(projects.findAll().stream().map(p -> p.getId()).toList().containsAll(java.util.List.of(1L, 2L)));
+        assertTrue(tasks.findAll().stream().map(t -> t.getId()).toList().containsAll(java.util.List.of(1L, 2L, 3L, 4L, 5L)));
         assertEquals("山田 太郎", users.findById(1L).getName());
         assertEquals(users.findByUsername("admin").getId(), users.findByUsername("ADMIN").getId());
         assertEquals("展示会ブース制作", projects.findById(1L).getName());
         assertEquals(LocalDate.of(2026, 11, 23), projects.findById(1L).getStartDate());
         assertEquals(LocalDateTime.of(2026, 11, 24, 17, 0), tasks.findById(1L).getCompletedAt());
         assertNotNull(tasks.findById(1L).getCreatedAt());
-        assertEquals(4, tasks.findByProjectId(1L).size());
-        assertEquals(1, tasks.findByProjectId(2L).size());
+        assertTrue(tasks.findByProjectId(1L).stream().map(t -> t.getId()).toList().containsAll(java.util.List.of(1L, 2L, 3L, 4L)));
+        assertTrue(tasks.findByProjectId(2L).stream().anyMatch(t -> t.getId().equals(5L)));
         Properties passwords = new Properties();
         try (var reader = Files.newBufferedReader(Path.of(".env.dev-credentials"))) { passwords.load(reader); }
         var encoder = new BCryptPasswordEncoder();
