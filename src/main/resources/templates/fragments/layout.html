@@ -11,10 +11,10 @@
 <aside class="sidebar" th:fragment="navigation">
   <nav aria-label="メインナビゲーション">
     <p class="menu-label">MENU</p>
-    <a class="nav-item active" th:href="@{/dashboard}" aria-current="page"><span aria-hidden="true">▦</span> ダッシュボード</a>
+    <a class="nav-item" th:classappend="${activeMenu != 'users'} ? 'active'" th:attr="aria-current=${activeMenu != 'users'} ? 'page' : null" th:href="@{/dashboard}"><span aria-hidden="true">▦</span> ダッシュボード</a>
     <span class="nav-item unavailable"><span aria-hidden="true">▣</span> プロジェクト管理 <small>準備中</small></span>
     <span class="nav-item unavailable"><span aria-hidden="true">☑</span> タスク管理 <small>準備中</small></span>
-    <span class="nav-item unavailable" th:if="${isAdmin}"><span aria-hidden="true">♙</span> ユーザー管理 <small>準備中</small></span>
+    <a class="nav-item" th:if="${isAdmin}" th:classappend="${activeMenu == 'users'} ? 'active'" th:attr="aria-current=${activeMenu == 'users'} ? 'page' : null" th:href="@{/users}"><span aria-hidden="true">♙</span> ユーザー管理</a>
   </nav>
   <div class="sidebar-note"><strong>制作の進捗を、ひとつに。</strong><p>案件とタスクを見える化して、チームの作業をスムーズに。</p></div>
 </aside>

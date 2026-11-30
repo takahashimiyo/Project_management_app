@@ -10,4 +10,9 @@ public interface UserMapper {
     List<User> findAll();
     User findById(@Param("id") Long id);
     User findByUsername(@Param("username") String username);
+    List<User> lockAllUsers();
+    int insert(User user);
+    int update(User user);
+    int delete(@Param("id") Long id);
+    int countAssignments(@Param("id") Long id);
 }
