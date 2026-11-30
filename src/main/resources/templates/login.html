@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ログイン | Kumitate</title><link rel="stylesheet" th:href="@{/css/login.css}"></head>
+<body>
+<header class="header"><div class="header-brand" role="img" aria-label="Kumitate"><span class="logo-crop"><img th:src="@{/images/kumitate-logo.png}" alt=""></span><strong aria-hidden="true">umitate</strong></div><p>プロジェクト・タスクの進捗を、チームで見える化</p></header>
+<main class="main"><div class="gantt" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="content"><section class="card"><div class="mark"><img th:src="@{/images/kumitate-logo.png}" alt="Kumitate"></div><h1>Welcome!</h1><p class="intro">ログインして、制作の進捗を確認しましょう。</p>
+<form th:action="@{/login}" method="post"><p class="notice error" role="alert" th:if="${param.error}">ユーザーIDまたはパスワードが正しくありません。</p><p class="notice" role="status" th:if="${param.logout}">ログアウトしました。</p>
+<label for="username">ユーザーID</label><input id="username" name="username" type="text" autocomplete="username" maxlength="50" placeholder="ユーザーIDを入力してください" th:value="${username}" th:attr="aria-invalid=${usernameError != null},aria-describedby=${usernameError != null ? 'username-error' : null}"><p class="field-error" id="username-error" th:if="${usernameError}" th:text="${usernameError}"></p>
+<label for="password">パスワード</label><div class="password"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="パスワードを入力してください" th:attr="aria-invalid=${passwordError != null},aria-describedby=${passwordError != null ? 'password-error' : null}"><button class="show" type="button" aria-label="パスワードを表示" aria-pressed="false">表示</button></div><p class="field-error" id="password-error" th:if="${passwordError}" th:text="${passwordError}"></p>
+<button class="submit" type="submit">ログイン <span aria-hidden="true">›</span></button></form><p class="help">ⓘ　ログインできない場合は管理者へお問い合わせください。</p></section><p class="tagline">複雑な制作進行を、シンプルに組み立てる。</p></div></main><footer>© 2026 Kumitate. All rights reserved.</footer><script th:src="@{/js/login.js}" defer></script></body></html>

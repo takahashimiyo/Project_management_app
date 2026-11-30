@@ -1,22 +1,34 @@
 package com.kumitate.config;
 
+import com.kumitate.security.LoginValidationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-    // Day 1限定。Day 3で認証と認可の設定に置き換える。
-    @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
+    @Bean SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/css/**").permitAll()
-                .anyRequest().denyAll())
-                .httpBasic(Customizer.withDefaults())
-                .build();
+                .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.FORWARD, jakarta.servlet.DispatcherType.ERROR).permitAll()
+                .requestMatchers("/login", "/css/**", "/images/**", "/js/**").permitAll()
+                .anyRequest().authenticated())
+            .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/dashboard", true).failureHandler((request, response, exception) -> {
+                if (exception instanceof org.springframework.security.authentication.AuthenticationServiceException) response.sendError(500);
+                else {
+                    request.getSession().setAttribute("loginUsername", request.getParameter("username"));
+                    response.sendRedirect(request.getContextPath() + "/login?error");
+                }
+            }).permitAll())
+            .logout(logout -> logout.logoutSuccessUrl("/login?logout").invalidateHttpSession(true).deleteCookies("JSESSIONID"))
+            .sessionManagement(session -> session.sessionFixation(fixation -> fixation.changeSessionId()))
+            .addFilterBefore(new LoginValidationFilter(), UsernamePasswordAuthenticationFilter.class)
+            .build();
     }
 }
