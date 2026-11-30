@@ -17,6 +17,7 @@ import org.springframework.mock.web.MockHttpSession;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,6 +28,25 @@ class HomeControllerTest {
     @Autowired MockMvc mvc;
     @Autowired PasswordEncoder encoder;
     @MockitoBean UserDetailsService users;
+
+    private KumitateUser principal(String role) {
+        User record = new User(); record.setUsername("member"); record.setName("<名前>"); record.setRole(role); record.setPasswordHash("unused");
+        return new KumitateUser(record);
+    }
+
+    @Test void navigationAndAdminPathsRespectRoles() throws Exception {
+        mvc.perform(get("/users")).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/users/1/edit").with(user(principal("USER")))).andExpect(status().isForbidden());
+        mvc.perform(get("/users").with(user(principal("USER")))).andExpect(status().isForbidden());
+        mvc.perform(post("/users").with(user(principal("USER"))).with(csrf())).andExpect(status().isForbidden());
+        // The controller is scheduled for Day 5: a 404 proves ADMIN passed the security filter.
+        mvc.perform(get("/users").with(user(principal("ADMIN")))).andExpect(status().isNotFound());
+        mvc.perform(get("/dashboard").with(user(principal("ADMIN"))))
+            .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("ユーザー管理")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("&lt;名前&gt;")));
+        mvc.perform(get("/dashboard").with(user(principal("USER"))))
+            .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("ユーザー管理"))));
+    }
 
     @Test void loginAndProtectedResources() throws Exception {
         mvc.perform(get("/login")).andExpect(status().isOk()).andExpect(view().name("login"));

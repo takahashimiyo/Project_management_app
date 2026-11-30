@@ -20,6 +20,7 @@ public class HomeController {
     @GetMapping("/dashboard") public String dashboard(@AuthenticationPrincipal KumitateUser user, Model model) {
         model.addAttribute("displayName", user.getDisplayName());
         model.addAttribute("roleLabel", user.getRoleLabel());
+        model.addAttribute("isAdmin", user.getAuthorities().stream().anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN")));
         return "dashboard";
     }
 }

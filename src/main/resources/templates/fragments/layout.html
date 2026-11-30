@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ja" xmlns:th="http://www.thymeleaf.org"><body>
+<header class="app-header" th:fragment="header">
+  <a class="brand" th:href="@{/dashboard}" aria-label="Kumitate ダッシュボード">
+    <span class="logo-crop"><img th:src="@{/images/kumitate-logo.png}" alt=""></span><strong aria-hidden="true">umitate</strong>
+  </a>
+  <span class="brand-description">制作進行管理</span>
+  <div class="header-account"><div class="account"><strong th:text="${displayName}"></strong><span th:text="${roleLabel}"></span></div>
+    <form th:action="@{/logout}" method="post"><button class="logout" type="submit">ログアウト</button></form>
+  </div>
+</header>
+<aside class="sidebar" th:fragment="navigation">
+  <nav aria-label="メインナビゲーション">
+    <p class="menu-label">MENU</p>
+    <a class="nav-item active" th:href="@{/dashboard}" aria-current="page"><span aria-hidden="true">▦</span> ダッシュボード</a>
+    <span class="nav-item unavailable"><span aria-hidden="true">▣</span> プロジェクト管理 <small>準備中</small></span>
+    <span class="nav-item unavailable"><span aria-hidden="true">☑</span> タスク管理 <small>準備中</small></span>
+    <span class="nav-item unavailable" th:if="${isAdmin}"><span aria-hidden="true">♙</span> ユーザー管理 <small>準備中</small></span>
+  </nav>
+  <div class="sidebar-note"><strong>制作の進捗を、ひとつに。</strong><p>案件とタスクを見える化して、チームの作業をスムーズに。</p></div>
+</aside>
+</body></html>
