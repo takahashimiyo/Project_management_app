@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f5f6f7" stroke="none"/>
+<rect x="0" y="0" width="1440" height="72" rx="0" fill="#fff" stroke="none"/>
+<line x1="0" y1="72" x2="1440" y2="72" stroke="#d1d5d8"/>
+<text x="40" y="46" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="27" font-weight="700" text-anchor="start" fill="#34383c">Kumitate</text>
+<rect x="480" y="168" width="480" height="556" rx="8" fill="#fff" stroke="#b9bfc4"/>
+<text x="720" y="231" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#34383c">ログイン</text>
+<text x="720" y="267" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#626970">制作進行管理システム</text>
+<rect x="520" y="292" width="400" height="44" rx="4" fill="#f2f3f4" stroke="#d5d8db"/>
+<text x="720" y="320" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#626970">エラー・完了メッセージ（表示時のみ）</text>
+<text x="520" y="373" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#34383c">ユーザーID</text>
+<rect x="520" y="389" width="400" height="48" rx="8" fill="#fff" stroke="#b9bfc4"/>
+<text x="536" y="419" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#777e84">ユーザーIDを入力</text>
+<text x="520" y="478" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#34383c">パスワード</text>
+<rect x="520" y="494" width="400" height="48" rx="8" fill="#fff" stroke="#b9bfc4"/>
+<text x="536" y="524" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#777e84">••••••••</text>
+<rect x="520" y="582" width="400" height="48" rx="6" fill="#535b62" stroke="#535b62"/>
+<text x="720.0" y="612.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#fff">ログイン</text>
+<text x="720" y="673" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#626970">ログインできない場合は管理者へお問い合わせください。</text>
+<line x1="0" y1="836" x2="1440" y2="836" stroke="#d1d5d8"/>
+<text x="720" y="874" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#626970">© Kumitate</text>
+</svg>

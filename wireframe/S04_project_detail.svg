@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="952" viewBox="0 0 1440 952">
+<rect x="0" y="0" width="1440" height="952" rx="0" fill="#f5f6f7" stroke="none"/>
+<rect x="0" y="0" width="1440" height="72" rx="0" fill="#fff" stroke="none"/>
+<line x1="0" y1="72" x2="1440" y2="72" stroke="#d1d5d8"/>
+<rect x="0" y="72" width="240" height="880" rx="0" fill="#fff" stroke="none"/>
+<line x1="240" y1="72" x2="240" y2="952" stroke="#d1d5d8"/>
+<text x="40" y="46" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="27" font-weight="700" text-anchor="start" fill="#34383c">Kumitate</text>
+<text x="1260" y="43" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="400" text-anchor="end" fill="#34383c">山田 太郎 / 管理者</text>
+<rect x="1280" y="16" width="120" height="40" rx="6" fill="#fff" stroke="#535b62"/>
+<text x="1340.0" y="42" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#34383c">ログアウト</text>
+<rect x="32" y="120" width="16" height="16" rx="3" fill="none" stroke="#737b81"/>
+<text x="60" y="134" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">ダッシュボード</text>
+<rect x="16" y="164" width="208" height="48" rx="6" fill="#e5e8ea" stroke="none"/>
+<rect x="16" y="164" width="4" height="48" rx="0" fill="#535b62" stroke="none"/>
+<rect x="32" y="180" width="16" height="16" rx="3" fill="none" stroke="#737b81"/>
+<text x="60" y="194" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#34383c">プロジェクト管理</text>
+<rect x="32" y="240" width="16" height="16" rx="3" fill="none" stroke="#737b81"/>
+<text x="60" y="254" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">タスク管理</text>
+<rect x="32" y="300" width="16" height="16" rx="3" fill="none" stroke="#737b81"/>
+<text x="60" y="314" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">ユーザー管理</text>
+<text x="272" y="108" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#737b81">ダッシュボード  /  プロジェクト管理  /  詳細</text>
+<text x="272" y="158" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#34383c">プロジェクト詳細</text>
+<rect x="1140" y="126" width="124" height="40" rx="6" fill="#535b62" stroke="#535b62"/>
+<text x="1202.0" y="152" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">編集</text>
+<rect x="1280" y="126" width="128" height="40" rx="6" fill="#fff" stroke="#535b62"/>
+<text x="1344.0" y="152" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#34383c">削除</text>
+<rect x="272" y="242.0" width="1136" height="350" rx="6" fill="#fff" stroke="#d1d5d8"/>
+<text x="300" y="282.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#34383c">基本情報</text>
+<text x="300" y="322.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#737b81">プロジェクト名</text>
+<text x="300" y="348.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#34383c">展示会ブース制作</text>
+<text x="850" y="322.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#737b81">クライアント名</text>
+<text x="850" y="348.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">A社</text>
+<text x="300" y="386.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#737b81">担当者</text>
+<text x="300" y="412.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">山田 太郎</text>
+<text x="850" y="386.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#737b81">開始日</text>
+<text x="850" y="412.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">2026/11/20</text>
+<text x="300" y="450.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#737b81">納期</text>
+<text x="300" y="476.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">2026/12/15</text>
+<text x="850" y="450.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#737b81">ステータス</text>
+<text x="850" y="476.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">進行中</text>
+<text x="300" y="514.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#737b81">概要・備考</text>
+<text x="300" y="540.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">展示会ブースの設計・制作・施工を管理する。</text>
+<rect x="272" y="608.0" width="1136" height="268" rx="6" fill="#fff" stroke="#d1d5d8"/>
+<text x="300" y="640.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#34383c">進捗・関連タスク</text>
+<text x="300" y="671.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">進捗率 50%   /   未着手 0件   進行中 1件   完了 1件</text>
+<rect x="1220" y="627.0" width="160" height="40" rx="6" fill="#535b62" stroke="#535b62"/>
+<text x="1300.0" y="653.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">＋ タスク登録</text>
+<rect x="300" y="695.0" width="1080" height="48" rx="0" fill="#e8eaec" stroke="none"/>
+<text x="312" y="725.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#34383c">タスク名</text>
+<text x="702" y="725.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#34383c">担当者</text>
+<text x="932" y="725.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#34383c">納期</text>
+<text x="1162" y="725.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#34383c">状態</text>
+<rect x="300" y="743.0" width="1080" height="56" rx="0" fill="#fff" stroke="none"/>
+<text x="312" y="777.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#34383c">デザイン初稿作成</text>
+<text x="702" y="777.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#34383c">佐藤 花子</text>
+<text x="932" y="777.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#34383c">2026/11/30</text>
+<text x="1162" y="777.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#535b62">進行中</text>
+<line x1="300" y1="799.0" x2="1380" y2="799.0" stroke="#d1d5d8"/>
+<rect x="300" y="799.0" width="1080" height="56" rx="0" fill="#f8f9fa" stroke="none"/>
+<text x="312" y="833.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#34383c">構成案作成</text>
+<text x="702" y="833.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#34383c">山田 太郎</text>
+<text x="932" y="833.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#34383c">2026/11/25</text>
+<text x="1162" y="833.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#535b62">完了</text>
+<line x1="300" y1="855.0" x2="1380" y2="855.0" stroke="#d1d5d8"/>
+<rect x="300" y="695.0" width="1080" height="160" rx="0" fill="none" stroke="#d1d5d8"/>
+<rect x="272" y="892.0" width="160" height="40" rx="6" fill="#fff" stroke="#535b62"/>
+<text x="352.0" y="918.0" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#34383c">一覧に戻る</text>
+<line x1="272" y1="234" x2="1408" y2="234" stroke="#d1d5d8"/><rect x="272" y="190" width="160" height="40" rx="6" fill="#535b62" stroke="#535b62"/><text x="352.0" y="216" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">基本情報</text><rect x="444" y="190" width="180" height="40" rx="6" fill="#fff" stroke="#535b62"/><text x="534.0" y="216" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" fill="#34383c" text-anchor="middle">ガントチャート</text></svg>

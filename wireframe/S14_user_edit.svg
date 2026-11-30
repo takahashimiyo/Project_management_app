@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#f5f6f7" stroke="none"/>
+<rect x="0" y="0" width="1440" height="72" rx="0" fill="#fff" stroke="none"/>
+<line x1="0" y1="72" x2="1440" y2="72" stroke="#d1d5d8"/>
+<rect x="0" y="72" width="240" height="828" rx="0" fill="#fff" stroke="none"/>
+<line x1="240" y1="72" x2="240" y2="900" stroke="#d1d5d8"/>
+<text x="40" y="46" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="27" font-weight="700" text-anchor="start" fill="#34383c">Kumitate</text>
+<text x="1260" y="43" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="400" text-anchor="end" fill="#34383c">山田 太郎 / 管理者</text>
+<rect x="1280" y="16" width="120" height="40" rx="6" fill="#fff" stroke="#535b62"/>
+<text x="1340.0" y="42" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#34383c">ログアウト</text>
+<rect x="32" y="120" width="16" height="16" rx="3" fill="none" stroke="#737b81"/>
+<text x="60" y="134" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">ダッシュボード</text>
+<rect x="32" y="180" width="16" height="16" rx="3" fill="none" stroke="#737b81"/>
+<text x="60" y="194" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">プロジェクト管理</text>
+<rect x="32" y="240" width="16" height="16" rx="3" fill="none" stroke="#737b81"/>
+<text x="60" y="254" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#34383c">タスク管理</text>
+<rect x="16" y="284" width="208" height="48" rx="6" fill="#e5e8ea" stroke="none"/>
+<rect x="16" y="284" width="4" height="48" rx="0" fill="#535b62" stroke="none"/>
+<rect x="32" y="300" width="16" height="16" rx="3" fill="none" stroke="#737b81"/>
+<text x="60" y="314" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#34383c">ユーザー管理</text>
+<text x="272" y="108" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#737b81">ダッシュボード  /  ユーザー管理  /  編集</text>
+<text x="272" y="158" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#34383c">ユーザー編集</text>
+<rect x="272" y="190" width="1136" height="630" rx="6" fill="#fff" stroke="#d1d5d8"/>
+<text x="304" y="230" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#34383c">基本情報</text>
+<text x="1376" y="230" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="14" font-weight="400" text-anchor="end" fill="#737b81">* 必須項目</text>
+<text x="304" y="264" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#34383c">ユーザーID *</text>
+<rect x="304" y="276" width="528" height="48" rx="6" fill="#e8eaec" stroke="#d1d5d8"/>
+<text x="318" y="306" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#34383c">staff01</text>
+<text x="304" y="344" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#737b81">登録後は変更できません</text>
+<text x="856" y="264" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#34383c">氏名 *</text>
+<rect x="856" y="276" width="528" height="48" rx="6" fill="#fff" stroke="#d1d5d8"/>
+<text x="870" y="306" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#34383c">佐藤 花子</text>
+<text x="304" y="376" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#34383c">メールアドレス</text>
+<rect x="304" y="388" width="528" height="48" rx="6" fill="#fff" stroke="#d1d5d8"/>
+<text x="318" y="418" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#34383c">sato@example.com</text>
+<text x="856" y="376" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#34383c">権限 *</text>
+<rect x="856" y="388" width="528" height="48" rx="6" fill="#fff" stroke="#d1d5d8"/>
+<text x="870" y="418" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#34383c">一般ユーザー</text>
+<text x="1364" y="418" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="16" font-weight="400" text-anchor="end" fill="#737b81">▾</text>
+<text x="304" y="488" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#34383c">パスワード</text>
+<rect x="304" y="500" width="528" height="48" rx="6" fill="#fff" stroke="#d1d5d8"/>
+<text x="318" y="530" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#34383c">変更時のみ入力</text>
+<text x="856" y="488" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#34383c">パスワード確認</text>
+<rect x="856" y="500" width="528" height="48" rx="6" fill="#fff" stroke="#d1d5d8"/>
+<text x="870" y="530" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#34383c">変更時のみ入力</text>
+<rect x="1120" y="838" width="128" height="40" rx="6" fill="#fff" stroke="#535b62"/>
+<text x="1184.0" y="864" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#34383c">キャンセル</text>
+<rect x="1264" y="838" width="144" height="40" rx="6" fill="#535b62" stroke="#535b62"/>
+<text x="1336.0" y="864" font-family="Noto Sans CJK JP, Noto Sans JP, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">保存</text>
+</svg>
