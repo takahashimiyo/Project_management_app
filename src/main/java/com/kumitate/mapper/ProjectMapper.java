@@ -1,0 +1,13 @@
+package com.kumitate.mapper;
+
+import com.kumitate.model.Project;
+import java.util.List;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+@Mapper
+public interface ProjectMapper {
+    List<Project> findAll();
+    Project findById(@Param("id") Long id);
+
+}

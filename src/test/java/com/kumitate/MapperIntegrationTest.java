@@ -1,0 +1,81 @@
+package com.kumitate;
+
+import com.kumitate.mapper.UserMapper;
+import com.kumitate.mapper.ProjectMapper;
+import com.kumitate.mapper.TaskMapper;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Properties;
+import java.sql.SQLException;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest
+@EnabledIfEnvironmentVariable(named = "KUMITATE_DB_TEST", matches = "true")
+class MapperIntegrationTest {
+    @Autowired UserMapper users;
+    @Autowired ProjectMapper projects;
+    @Autowired TaskMapper tasks;
+    @Autowired DataSource dataSource;
+
+    @Test
+    void readsSampleDataAndVerifiesPasswords() throws Exception {
+        assertEquals(3, users.findAll().size());
+        assertEquals(2, projects.findAll().size());
+        assertEquals(5, tasks.findAll().size());
+        assertEquals("山田 太郎", users.findById(1L).getName());
+        assertEquals(users.findByUsername("admin").getId(), users.findByUsername("ADMIN").getId());
+        assertEquals("展示会ブース制作", projects.findById(1L).getName());
+        assertEquals(LocalDate.of(2026, 11, 23), projects.findById(1L).getStartDate());
+        assertEquals(LocalDateTime.of(2026, 11, 24, 17, 0), tasks.findById(1L).getCompletedAt());
+        assertNotNull(tasks.findById(1L).getCreatedAt());
+        assertEquals(4, tasks.findByProjectId(1L).size());
+        assertEquals(1, tasks.findByProjectId(2L).size());
+        Properties passwords = new Properties();
+        try (var reader = Files.newBufferedReader(Path.of(".env.dev-credentials"))) { passwords.load(reader); }
+        var encoder = new BCryptPasswordEncoder();
+        for (String username : new String[]{"admin", "staff01", "staff02"}) {
+            String password = passwords.getProperty(username);
+            String hash = users.findByUsername(username).getPasswordHash();
+            assertTrue(encoder.matches(password, hash));
+            int letter = -1;
+            for (int i = 0; i < password.length(); i++) {
+                if (Character.isLetter(password.charAt(i))) { letter = i; break; }
+            }
+            assertTrue(letter >= 0);
+            char original = password.charAt(letter);
+            char changed = Character.isUpperCase(original) ? Character.toLowerCase(original) : Character.toUpperCase(original);
+            String changedCase = password.substring(0, letter) + changed + password.substring(letter + 1);
+            assertFalse(encoder.matches(changedCase, hash));
+        }
+        if (Files.exists(Path.of(".env.dev-credentials.previous"))) {
+            Properties old = new Properties();
+            try (var reader = Files.newBufferedReader(Path.of(".env.dev-credentials.previous"))) { old.load(reader); }
+            for (String username : new String[]{"admin", "staff01", "staff02"}) {
+                assertFalse(encoder.matches(old.getProperty(username), users.findByUsername(username).getPasswordHash()));
+            }
+        }
+    }
+
+    @Test
+    void databaseRejectsInvalidDataWithoutChangingExistingRows() throws Exception {
+        try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
+            connection.setAutoCommit(false);
+            try {
+                assertThrows(SQLException.class, () -> statement.executeUpdate("INSERT INTO users (username,name,password_hash,role) VALUES ('admin','test','hash','USER')"));
+                assertThrows(SQLException.class, () -> statement.executeUpdate("INSERT INTO users (username,name,password_hash,role) VALUES ('test-invalid-role','test','hash','INVALID')"));
+                assertThrows(SQLException.class, () -> statement.executeUpdate("INSERT INTO projects (name,manager_id,start_date,due_date) VALUES ('test',-1,'2026-01-01','2026-01-02')"));
+                assertThrows(SQLException.class, () -> statement.executeUpdate("INSERT INTO projects (name,manager_id,start_date,due_date) VALUES ('test',1,'2026-01-02','2026-01-01')"));
+            } finally {
+                connection.rollback();
+            }
+        }
+    }
+}
