@@ -23,13 +23,35 @@ public class TaskController {
     @GetMapping("/{id}") public String detail(@PathVariable Long id, Model model){var t=service.get(id);model.addAttribute("record",t);model.addAttribute("project",service.project(t.getProjectId()));model.addAttribute("assignee",service.user(t.getAssigneeId()));return "tasks/detail";}
     @GetMapping("/new") public String form(@RequestParam(required=false) Long projectId, Model model){TaskForm f=new TaskForm();f.setProjectId(projectId);f.setStatus("NOT_STARTED");model.addAttribute("taskForm",f);model.addAttribute("returnProjectId",projectId);choices(model);return "tasks/form";}
     @PostMapping public String create(@Valid @ModelAttribute TaskForm form, BindingResult errors, @RequestParam(required=false) Long returnProjectId, @AuthenticationPrincipal KumitateUser actor, Model model, RedirectAttributes flash){
+        validate(form,errors);
+        if(!errors.hasErrors()) try {Long id=service.create(form,actor.getId());flash.addFlashAttribute("success","タスクを登録しました。");return "redirect:/tasks/"+id;} catch(TaskService.RuleViolation ex){errors.reject("rule",ex.getMessage());} catch(DataAccessException ex){errors.reject("database","登録できませんでした。時間をおいて再度お試しください。");}
+        model.addAttribute("returnProjectId",returnProjectId);choices(model);return "tasks/form";
+    }
+    @GetMapping("/{id}/edit") public String edit(@PathVariable Long id, Model model) {
+        var task=service.get(id); var project=service.project(task.getProjectId());
+        if ("COMPLETED".equals(project.getStatus())) { model.addAttribute("error","プロジェクトが完了しているため変更できません。"); return detail(id,model); }
+        TaskForm form=new TaskForm(); form.setProjectId(task.getProjectId()); form.setName(task.getName()); form.setAssigneeId(task.getAssigneeId()); form.setStartDate(task.getStartDate()); form.setDueDate(task.getDueDate()); form.setStatus(task.getStatus()); form.setDescription(task.getDescription());
+        model.addAttribute("taskForm",form); model.addAttribute("editId",id); model.addAttribute("editProject",project); choices(model); return "tasks/form";
+    }
+    @PostMapping("/{id}/update") public String update(@PathVariable Long id, @Valid @ModelAttribute TaskForm form, BindingResult errors, @AuthenticationPrincipal KumitateUser actor, Model model, RedirectAttributes flash) {
+        var task=service.get(id); validate(form,errors);
+        if(!errors.hasErrors()) try { service.update(id,form,actor.getId()); flash.addFlashAttribute("success","タスクを更新しました。"); return "redirect:/tasks/"+id; }
+        catch(TaskService.RuleViolation ex){errors.reject("rule",ex.getMessage());}
+        catch(DataAccessException ex){errors.reject("database","更新できませんでした。時間をおいて再度お試しください。");}
+        model.addAttribute("editId",id); model.addAttribute("editProject",service.project(task.getProjectId())); choices(model); return "tasks/form";
+    }
+    @PostMapping("/{id}/delete") public String delete(@PathVariable Long id, RedirectAttributes flash) {
+        try {service.delete(id); flash.addFlashAttribute("success","タスクを削除しました。"); return "redirect:/tasks";}
+        catch(TaskService.RuleViolation ex){flash.addFlashAttribute("error",ex.getMessage());}
+        catch(DataAccessException ex){flash.addFlashAttribute("error","削除できませんでした。時間をおいて再度お試しください。");}
+        return "redirect:/tasks/"+id;
+    }
+    private void validate(TaskForm form, BindingResult errors) {
         length(errors,"name",form.getName(),100);length(errors,"description",form.getDescription(),1000);
         if(form.getStatus()!=null && !Set.of("NOT_STARTED","IN_PROGRESS","COMPLETED").contains(form.getStatus())) errors.rejectValue("status","invalid","ステータスを選択してください。");
         if(form.getStartDate()!=null && form.getDueDate()!=null && form.getDueDate().isBefore(form.getStartDate())) errors.rejectValue("dueDate","order","納期は開始日以降にしてください。");
         if(form.getProjectId()!=null && service.project(form.getProjectId())==null) errors.rejectValue("projectId","invalid","登録済みのプロジェクトを選択してください。");
         if(form.getAssigneeId()!=null && service.user(form.getAssigneeId())==null) errors.rejectValue("assigneeId","invalid","登録済みの担当者を選択してください。");
-        if(!errors.hasErrors()) try {Long id=service.create(form,actor.getId());flash.addFlashAttribute("success","タスクを登録しました。");return "redirect:/tasks/"+id;} catch(TaskService.RuleViolation ex){errors.reject("rule",ex.getMessage());} catch(DataAccessException ex){errors.reject("database","登録できませんでした。時間をおいて再度お試しください。");}
-        model.addAttribute("returnProjectId",returnProjectId);choices(model);return "tasks/form";
     }
     private void choices(Model model){model.addAttribute("projects",service.projects());model.addAttribute("users",service.users());}
     private void length(BindingResult e,String field,String value,int max){if(value!=null && value.codePointCount(0,value.length())>max)e.rejectValue(field,"length",max+"文字以内で入力してください。");}

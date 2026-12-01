@@ -44,4 +44,23 @@ class TaskControllerTest {
         mvc.perform(post("/tasks").with(user(principal("USER"))).with(csrf()).param("name","a".repeat(101)).param("description","b".repeat(1001)).param("startDate","bad"))
             .andExpect(model().attributeHasFieldErrors("taskForm","projectId","name","assigneeId","startDate","dueDate","status","description"));
     }
+    @Test void editDeleteAuthorizationAndValidation() throws Exception {
+        var task=new com.kumitate.model.Task(); task.setId(5L); task.setProjectId(1L); task.setName("元の名前");
+        var project=new Project(); project.setId(1L); project.setName("案件"); project.setStatus("IN_PROGRESS");
+        when(service.get(5L)).thenReturn(task); when(service.project(1L)).thenReturn(project); when(service.user(1L)).thenReturn(new User());
+        for(String role:new String[]{"USER","ADMIN"}) {
+            mvc.perform(get("/tasks/5/edit").with(user(principal(role)))).andExpect(status().isOk()).andExpect(model().attributeExists("taskForm"));
+            mvc.perform(post("/tasks/5/update").with(user(principal(role))).with(csrf()).param("projectId","1").param("name","変更").param("assigneeId","1").param("startDate","2026-12-01").param("dueDate","2026-12-31").param("status","COMPLETED")).andExpect(redirectedUrl("/tasks/5"));
+        }
+        mvc.perform(post("/tasks/5/update").with(user(principal("USER"))).with(csrf()).param("projectId","999").param("name"," ").param("assigneeId","999").param("startDate","2026-12-31").param("dueDate","2026-12-01").param("status","BAD")).andExpect(model().attributeHasFieldErrors("taskForm","projectId","name","assigneeId","dueDate","status"));
+        mvc.perform(post("/tasks/5/update").with(user(principal("USER")))).andExpect(status().isForbidden());
+        mvc.perform(post("/tasks/5/delete").with(user(principal("USER"))).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(post("/tasks/5/delete").with(user(principal("ADMIN")))).andExpect(status().isForbidden());
+        mvc.perform(get("/tasks/5/delete").with(user(principal("ADMIN")))).andExpect(status().isMethodNotAllowed());
+        mvc.perform(post("/tasks/5/delete").with(user(principal("ADMIN"))).with(csrf())).andExpect(redirectedUrl("/tasks"));
+        mvc.perform(get("/tasks/5/edit")).andExpect(redirectedUrl("/login"));
+        when(service.get(999L)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
+        mvc.perform(get("/tasks/999/edit").with(user(principal("ADMIN")))).andExpect(status().isNotFound());
+        verify(service).delete(5L);
+    }
 }

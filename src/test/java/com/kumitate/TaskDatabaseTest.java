@@ -22,6 +22,34 @@ import static org.hamcrest.Matchers.containsString;
 @SpringBootTest @Transactional @EnabledIfEnvironmentVariable(named="KUMITATE_DB_TEST",matches="true")
 class TaskDatabaseTest {
     @Autowired WebApplicationContext context; @Autowired UserMapper users; @Autowired TaskMapper tasks; @Autowired JdbcTemplate jdbc;
+    @Test void editDeleteAndProgressAreRolledBack() throws Exception {
+        var admin=users.findByUsername("admin"); var auth=user(new KumitateUser(admin)); var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        String p=mvc.perform(post("/projects").with(auth).with(csrf()).param("name","Day10検証案件").param("managerId",admin.getId().toString()).param("startDate","2026-12-01").param("dueDate","2026-12-31").param("status","NOT_STARTED")).andReturn().getResponse().getRedirectedUrl();
+        String projectId=p.substring(p.lastIndexOf('/')+1);
+        String path=mvc.perform(post("/tasks").with(auth).with(csrf()).param("projectId",projectId).param("name","Day10検証").param("assigneeId",admin.getId().toString()).param("startDate","2026-12-10").param("dueDate","2026-12-20").param("status","NOT_STARTED")).andReturn().getResponse().getRedirectedUrl();
+        long id=Long.parseLong(path.substring(path.lastIndexOf('/')+1));
+        mvc.perform(get(path+"/edit").with(auth)).andExpect(status().isOk()).andExpect(content().string(containsString("Day10検証")));
+        mvc.perform(get(path).with(auth)).andExpect(content().string(containsString("delete-dialog")));
+        assertNotNull(tasks.findById(id)); // Opening or cancelling the dialog sends no delete request.
+        mvc.perform(post(path+"/update").with(auth).with(csrf()).param("projectId",projectId).param("name","更新済み").param("assigneeId",admin.getId().toString()).param("startDate","2026-12-11").param("dueDate","2026-12-21").param("status","COMPLETED")).andExpect(redirectedUrl(path));
+        var completed=tasks.findById(id).getCompletedAt(); assertNotNull(completed); assertEquals("更新済み",tasks.findById(id).getName());
+        mvc.perform(get(p).with(auth)).andExpect(content().string(containsString("進捗率 100%"))).andExpect(content().string(containsString("完了 1件")));
+        mvc.perform(post(path+"/update").with(auth).with(csrf()).param("projectId",projectId).param("name","再更新").param("assigneeId",admin.getId().toString()).param("startDate","2026-12-11").param("dueDate","2026-12-21").param("status","COMPLETED")).andExpect(redirectedUrl(path));
+        assertEquals(completed,tasks.findById(id).getCompletedAt());
+        mvc.perform(post(p+"/edit").with(auth).with(csrf()).param("name","Day10検証案件").param("managerId",admin.getId().toString()).param("startDate","2026-12-01").param("dueDate","2026-12-31").param("status","COMPLETED")).andExpect(redirectedUrl(p));
+        mvc.perform(post(path+"/update").with(auth).with(csrf()).param("projectId",projectId).param("name","禁止操作").param("assigneeId",admin.getId().toString()).param("startDate","2026-12-11").param("dueDate","2026-12-21").param("status","COMPLETED")).andExpect(model().hasErrors());
+        mvc.perform(post(path+"/delete").with(auth).with(csrf())).andExpect(redirectedUrl(path)).andExpect(flash().attributeExists("error"));
+        assertEquals("再更新",tasks.findById(id).getName());
+        mvc.perform(post(p+"/edit").with(auth).with(csrf()).param("name","Day10検証案件").param("managerId",admin.getId().toString()).param("startDate","2026-12-01").param("dueDate","2026-12-31").param("status","IN_PROGRESS")).andExpect(redirectedUrl(p));
+        mvc.perform(post(path+"/update").with(auth).with(csrf()).param("projectId",projectId).param("name","進行中").param("assigneeId",admin.getId().toString()).param("startDate","2026-12-11").param("dueDate","2026-12-21").param("status","IN_PROGRESS")).andExpect(redirectedUrl(path));
+        assertNull(tasks.findById(id).getCompletedAt());
+        mvc.perform(post(path+"/update").with(auth).with(csrf()).param("projectId",projectId).param("name","期間外").param("assigneeId",admin.getId().toString()).param("startDate","2026-11-30").param("dueDate","2026-12-21").param("status","IN_PROGRESS")).andExpect(model().hasErrors());
+        assertEquals("進行中",tasks.findById(id).getName());
+        mvc.perform(post(path+"/delete").with(auth).with(csrf())).andExpect(redirectedUrl("/tasks"));
+        assertNull(tasks.findById(id));
+        mvc.perform(get(p).with(auth)).andExpect(content().string(containsString("進捗率 0%"))).andExpect(content().string(containsString("関連タスクはありません。")));
+        mvc.perform(post(path+"/delete").with(auth).with(csrf())).andExpect(status().isNotFound());
+    }
     @Test void registrationAndProjectRulesAreRolledBack() throws Exception {
         var admin=users.findByUsername("admin");var auth=user(new KumitateUser(admin));var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         var p=mvc.perform(post("/projects").with(auth).with(csrf()).param("name","Day9検証案件").param("managerId",admin.getId().toString()).param("startDate","2026-12-01").param("dueDate","2026-12-31").param("status","NOT_STARTED")).andReturn().getResponse().getRedirectedUrl();

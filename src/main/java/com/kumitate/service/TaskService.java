@@ -24,6 +24,29 @@ public class TaskService {
     public Project project(Long id){return projects.findById(id);}
     public Task get(Long id){Task t=tasks.findById(id);if(t==null) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"対象データが見つかりません。");return t;}
     public static class RuleViolation extends RuntimeException { public RuleViolation(String message){super(message);} }
+    private Task lockTaskAndProject(Long id) {
+        Task snapshot = get(id);
+        Project project = projects.findByIdForUpdate(snapshot.getProjectId());
+        Task task = tasks.findByIdForUpdate(id);
+        if (project == null || task == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "対象のタスクが見つかりません。");
+        if ("COMPLETED".equals(project.getStatus())) throw new RuleViolation("プロジェクトが完了しているため変更できません。");
+        return task;
+    }
+    @Transactional
+    public void update(Long id, TaskForm f, Long actorId) {
+        Task task = lockTaskAndProject(id);
+        if (!task.getProjectId().equals(f.getProjectId())) throw new RuleViolation("プロジェクトは登録後に変更できません。");
+        Project p = projects.findByIdForUpdate(task.getProjectId());
+        if (f.getStartDate().isBefore(p.getStartDate()) || f.getDueDate().isAfter(p.getDueDate())) throw new RuleViolation("プロジェクトの期間内の日付を指定してください。");
+        if (users.findById(f.getAssigneeId()) == null) throw new RuleViolation("登録済みの担当者を選択してください。");
+        task.setName(f.getName()); task.setAssigneeId(f.getAssigneeId()); task.setStartDate(f.getStartDate()); task.setDueDate(f.getDueDate()); task.setStatus(f.getStatus()); task.setDescription(f.getDescription()); task.setUpdatedBy(actorId);
+        tasks.update(task);
+    }
+    @Transactional
+    public void delete(Long id) {
+        lockTaskAndProject(id);
+        tasks.delete(id);
+    }
     @Transactional
     public Long create(TaskForm f, Long actorId){
         // Project updates and deletes acquire the same row lock before checking tasks.

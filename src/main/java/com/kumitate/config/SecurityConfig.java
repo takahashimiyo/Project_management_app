@@ -22,6 +22,7 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.FORWARD, jakarta.servlet.DispatcherType.ERROR).permitAll()
                 .requestMatchers("/login", "/css/**", "/images/**", "/js/**").permitAll()
                 .requestMatchers("/users", "/users/**").hasRole("ADMIN")
+                .requestMatchers("/tasks/*/delete").hasRole("ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/projects", "/projects/**").hasRole("ADMIN")
                 .requestMatchers("/projects/new", "/projects/*/edit", "/projects/*/delete").hasRole("ADMIN")
                 .anyRequest().authenticated())

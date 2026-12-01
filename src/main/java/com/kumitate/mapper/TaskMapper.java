@@ -9,6 +9,9 @@ import org.apache.ibatis.annotations.Param;
 public interface TaskMapper {
     List<Task> findAll();
     Task findById(@Param("id") Long id);
+    Task findByIdForUpdate(@Param("id") Long id);
     List<Task> findByProjectId(@Param("projectId") Long projectId);
     void insert(Task task);
+    int update(Task task);
+    int delete(@Param("id") Long id);
 }
