@@ -10,4 +10,5 @@ public interface TaskMapper {
     List<Task> findAll();
     Task findById(@Param("id") Long id);
     List<Task> findByProjectId(@Param("projectId") Long projectId);
+    void insert(Task task);
 }

@@ -13,7 +13,7 @@
     <p class="menu-label">MENU</p>
     <a class="nav-item" th:classappend="${activeMenu == null or activeMenu == 'dashboard'} ? 'active'" th:attr="aria-current=${activeMenu == null or activeMenu == 'dashboard'} ? 'page' : null" th:href="@{/dashboard}"><span aria-hidden="true">▦</span> ダッシュボード</a>
     <a class="nav-item" th:classappend="${activeMenu == 'projects'} ? 'active'" th:attr="aria-current=${activeMenu == 'projects'} ? 'page' : null" th:href="@{/projects}"><span aria-hidden="true">▣</span> プロジェクト管理</a>
-    <span class="nav-item unavailable"><span aria-hidden="true">☑</span> タスク管理 <small>準備中</small></span>
+    <a class="nav-item" th:classappend="${activeMenu == 'tasks'} ? 'active'" th:attr="aria-current=${activeMenu == 'tasks'} ? 'page' : null" th:href="@{/tasks}"><span aria-hidden="true">☑</span> タスク管理</a>
     <a class="nav-item" th:if="${isAdmin}" th:classappend="${activeMenu == 'users'} ? 'active'" th:attr="aria-current=${activeMenu == 'users'} ? 'page' : null" th:href="@{/users}"><span aria-hidden="true">♙</span> ユーザー管理</a>
   </nav>
   <div class="sidebar-note"><strong>制作の進捗を、ひとつに。</strong><p>案件とタスクを見える化して、チームの作業をスムーズに。</p></div>

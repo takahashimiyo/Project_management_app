@@ -33,7 +33,9 @@ class ProjectDatabaseTest {
         String path=result.getResponse().getRedirectedUrl(); assertNotNull(path); Long id=Long.valueOf(path.substring(path.lastIndexOf('/')+1));
         assertEquals("検証案件 <test>",projects.findById(id).getName());
         mvc.perform(get(path).with(user(new KumitateUser(admin)))).andExpect(status().isOk()).andExpect(content().string(containsString("検証案件 &lt;test&gt;")));
-        mvc.perform(get("/projects").with(user(new KumitateUser(admin)))).andExpect(status().isOk()).andExpect(content().string(containsString("検証案件 &lt;test&gt;")));
+        mvc.perform(get("/projects").with(user(new KumitateUser(admin)))).andExpect(status().isOk()).andExpect(content().string(containsString("検証案件 &lt;test&gt;")))
+            .andExpect(content().string(containsString("aria-label=\"2026/12/01\"")))
+            .andExpect(content().string(containsString("<span>2026/</span><br class=\"project-date-break\"><span>12/01</span>")));
         assertEquals(0,ProjectService.progress(tasks.findByProjectId(id)));
         var existingTasks=tasks.findByProjectId(1L);
         long progress=ProjectService.progress(existingTasks);

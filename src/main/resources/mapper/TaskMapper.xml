@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.kumitate.mapper.TaskMapper">
-    <select id="findAll" resultType="com.kumitate.model.Task">SELECT * FROM tasks ORDER BY id</select>
+    <select id="findAll" resultType="com.kumitate.model.Task">SELECT * FROM tasks ORDER BY due_date, id</select>
     <select id="findById" resultType="com.kumitate.model.Task">SELECT * FROM tasks WHERE id = #{id}</select>
     <select id="findByProjectId" resultType="com.kumitate.model.Task">SELECT * FROM tasks WHERE project_id = #{projectId} ORDER BY start_date, due_date, id</select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">INSERT INTO tasks (project_id,name,assignee_id,start_date,due_date,status,description,completed_at,created_by,updated_by) VALUES (#{projectId},#{name},#{assigneeId},#{startDate},#{dueDate},#{status},#{description},CASE WHEN #{status} = 'COMPLETED' THEN CURRENT_TIMESTAMP ELSE NULL END,#{createdBy},#{updatedBy})</insert>
 </mapper>
