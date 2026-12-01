@@ -1,6 +1,11 @@
 package com.kumitate.controller;
 
 import com.kumitate.form.ProjectForm;
+import com.kumitate.dto.GanttChart;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.kumitate.model.Project;
 import com.kumitate.security.KumitateUser;
 import com.kumitate.service.ProjectService;
@@ -25,7 +30,20 @@ public class ProjectController {
         model.addAttribute("isAdmin","ADMIN".equals(user.getRole())); model.addAttribute("activeMenu","projects");
     }
     @GetMapping public String list(Model model){model.addAttribute("projects",service.all()); model.addAttribute("managers",service.managers()); model.addAttribute("progress",service.allTasks().stream().collect(Collectors.groupingBy(t -> t.getProjectId(), Collectors.collectingAndThen(Collectors.toList(),ProjectService::progress)))); return "projects/list";}
-    @GetMapping("/{id}") public String detail(@PathVariable Long id, Model model){Project p=service.get(id);var tasks=service.tasks(id);model.addAttribute("record",p);model.addAttribute("manager",service.manager(p.getManagerId()));model.addAttribute("managers",service.managers());model.addAttribute("tasks",tasks);model.addAttribute("progress",ProjectService.progress(tasks));model.addAttribute("counts",tasks.stream().collect(Collectors.groupingBy(t -> t.getStatus(),Collectors.counting())));return "projects/detail";}
+    @GetMapping("/{id}") public String detail(@PathVariable Long id, @RequestParam(defaultValue="detail") String tab, @RequestParam(defaultValue="0") int page, Model model){if(id<=0 || !Set.of("detail","gantt").contains(tab)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST); if("gantt".equals(tab)) return schedule(id,page,model); Project p=service.get(id);var tasks=service.tasks(id);model.addAttribute("record",p);model.addAttribute("manager",service.manager(p.getManagerId()));model.addAttribute("managers",service.managers());model.addAttribute("tasks",tasks);model.addAttribute("progress",ProjectService.progress(tasks));model.addAttribute("counts",tasks.stream().collect(Collectors.groupingBy(t -> t.getStatus(),Collectors.counting())));return "projects/detail";}
+    @GetMapping("/{id}/schedule") public String schedule(@PathVariable Long id, @RequestParam(defaultValue="0") int page, Model model) {
+        if(id <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        Project project = service.get(id);
+        var tasks = service.tasks(id);
+        model.addAttribute("record", project);
+        model.addAttribute("managers", service.managers());
+        model.addAttribute("progress", ProjectService.progress(tasks));
+        model.addAttribute("counts", tasks.stream().collect(Collectors.groupingBy(t -> t.getStatus(), Collectors.counting())));
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Tokyo"));
+        model.addAttribute("today", today);
+        model.addAttribute("chart", GanttChart.create(project, tasks, page, today));
+        return "projects/schedule";
+    }
     @GetMapping("/new") public String form(Model model){ProjectForm form=new ProjectForm();form.setStatus("NOT_STARTED");model.addAttribute("projectForm",form);model.addAttribute("managers",service.managers());return "projects/form";}
     @PostMapping public String create(@Valid @ModelAttribute ProjectForm form, BindingResult errors, @AuthenticationPrincipal KumitateUser actor, Model model, RedirectAttributes flash){
         validate(form,errors);

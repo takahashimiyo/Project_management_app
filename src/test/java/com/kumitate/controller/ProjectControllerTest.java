@@ -28,6 +28,22 @@ class ProjectControllerTest {
     @Autowired MockMvc mvc;
     @MockitoBean ProjectService service; @MockitoBean UserMapper users; @MockitoBean UserDetailsService details; @MockitoBean AccountRevisions revisions;
     KumitateUser principal(String role){User u=new User();u.setId(1L);u.setName("名前");u.setUsername("test");u.setRole(role);u.setPasswordHash("hash");when(users.findById(1L)).thenReturn(u);return new KumitateUser(u);}
+    @Test void scheduleAccessAndProjectScope() throws Exception {
+        Project p=new Project(); p.setId(42L); p.setName("対象案件"); p.setStartDate(LocalDate.parse("2026-12-01")); p.setDueDate(LocalDate.parse("2026-12-31")); p.setStatus("COMPLETED");
+        when(service.get(42L)).thenReturn(p);
+        mvc.perform(get("/projects/42/schedule")).andExpect(redirectedUrl("/login"));
+        for (String role : new String[]{"USER", "ADMIN"}) mvc.perform(get("/projects/42/schedule").with(user(principal(role))))
+            .andExpect(status().isOk()).andExpect(view().name("projects/schedule")).andExpect(content().string(org.hamcrest.Matchers.containsString("関連タスクはありません。")));
+        verify(service, times(2)).tasks(42L);
+        com.kumitate.model.Task task = new com.kumitate.model.Task(); task.setId(7L); task.setName("対象タスク"); task.setStartDate(p.getStartDate()); task.setDueDate(p.getStartDate()); task.setStatus("IN_PROGRESS");
+        when(service.tasks(42L)).thenReturn(java.util.List.of(task));
+        mvc.perform(get("/projects/42/schedule").with(user(principal("USER")))).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("対象タスク")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("IN_PROGRESS")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("width:calc(1 * 42px)")));
+        when(service.get(999L)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND));
+        mvc.perform(get("/projects/999/schedule").with(user(principal("USER")))).andExpect(status().isNotFound());
+    }
     @Test void accessAndCsrf() throws Exception {
         mvc.perform(get("/projects")).andExpect(redirectedUrl("/login"));
         mvc.perform(get("/projects").with(user(principal("USER")))).andExpect(status().isOk());
