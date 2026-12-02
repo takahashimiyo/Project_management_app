@@ -11,19 +11,20 @@ import static org.junit.jupiter.api.Assertions.*;
 class GanttChartTest {
     private LocalDate date(String s) { return LocalDate.parse(s); }
     private Task task(String start, String end) { Task t = new Task(); t.setStartDate(date(start)); t.setDueDate(date(end)); t.setStatus("NOT_STARTED"); return t; }
-    @Test void inclusiveDatesAcrossYearAndWindows() {
+    @Test void inclusiveFullPeriodAcrossYearAndFormerBoundary() {
         Project p = new Project(); p.setStartDate(date("2026-12-01")); p.setDueDate(date("2027-04-01"));
-        var c = GanttChart.create(p, List.of(task("2026-12-31", "2027-01-01"), task("2026-12-01", "2026-12-01"), task("2027-02-27", "2027-03-02")), 0, date("2027-01-01"));
-        assertEquals(90, c.days().size()); assertEquals(2, c.pages());
+        var c = GanttChart.create(p, List.of(task("2026-12-31", "2027-01-01"), task("2026-12-01", "2026-12-01"), task("2027-02-27", "2027-03-02"), task("2027-04-01", "2027-04-01")), date("2027-01-01"));
+        assertEquals(122, c.days().size());
         assertEquals(30, c.rows().get(0).offset()); assertEquals(2, c.rows().get(0).length());
         assertEquals(0, c.rows().get(1).offset()); assertEquals(1, c.rows().get(1).length());
-        assertEquals(2, c.rows().get(2).length()); assertEquals(31, c.todayOffset());
-        var next = GanttChart.create(p, List.of(task("2027-02-27", "2027-03-02"), task("2027-04-01", "2027-04-01")), 99, date("2026-12-01"));
-        assertEquals(1, next.page()); assertEquals(2, next.rows().get(0).length()); assertEquals(1, next.rows().get(1).length()); assertNull(next.todayOffset());
+        assertEquals(88, c.rows().get(2).offset()); assertEquals(4, c.rows().get(2).length());
+        assertEquals(121, c.rows().get(3).offset()); assertEquals(31, c.todayOffset());
+        assertNull(GanttChart.create(p, List.of(), date("2027-04-02")).todayOffset());
     }
-    @Test void emptyAndVeryLongProjectStayBounded() {
-        Project p = new Project(); p.setStartDate(date("1000-01-01")); p.setDueDate(date("9999-12-31"));
-        var c = GanttChart.create(p, List.of(), -1, date("2026-01-01"));
-        assertEquals(90, c.days().size()); assertTrue(c.rows().isEmpty()); assertTrue(c.pages() > 1);
+    @Test void leapYearAndPartialMonths() {
+        Project p = new Project(); p.setStartDate(date("2024-02-28")); p.setDueDate(date("2024-03-02"));
+        var c = GanttChart.create(p, List.of(task("2024-02-28", "2024-03-02")), date("2024-02-29"));
+        assertEquals(4, c.days().size()); assertEquals(2, c.months().get(0).length());
+        assertEquals(2, c.months().get(1).length()); assertEquals(4, c.rows().get(0).length());
     }
 }

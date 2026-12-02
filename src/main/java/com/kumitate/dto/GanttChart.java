@@ -7,20 +7,17 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.ArrayList;
 
-/** A bounded, inclusive window of a project's schedule. */
-public record GanttChart(LocalDate start, LocalDate end, int page, int pages,
+/** The inclusive project schedule, with one row per task. */
+public record GanttChart(LocalDate start, LocalDate end,
                          List<LocalDate> days, List<Month> months, List<Row> rows, Long todayOffset) {
     public record Month(LocalDate first, long length) {}
     public record Row(Task task, long offset, long length) {}
-    public static GanttChart create(Project project, List<Task> tasks, int requestedPage, LocalDate today) {
+    public static GanttChart create(Project project, List<Task> tasks, LocalDate today) {
         if (project.getStartDate() == null || project.getDueDate() == null || project.getDueDate().isBefore(project.getStartDate()) ||
             tasks.stream().anyMatch(t -> t.getStartDate() == null || t.getDueDate() == null || t.getStartDate().isBefore(project.getStartDate()) || t.getDueDate().isAfter(project.getDueDate()) || t.getDueDate().isBefore(t.getStartDate()) || !List.of("NOT_STARTED", "IN_PROGRESS", "COMPLETED").contains(t.getStatus())))
             throw new IllegalStateException("Invalid schedule data");
-        long total = ChronoUnit.DAYS.between(project.getStartDate(), project.getDueDate()) + 1;
-        int pages = Math.toIntExact((total + 89) / 90);
-        int page = Math.max(0, Math.min(requestedPage, pages - 1));
-        LocalDate start = project.getStartDate().plusDays((long) page * 90);
-        LocalDate end = start.plusDays(Math.min(90, total - (long) page * 90) - 1);
+        LocalDate start = project.getStartDate();
+        LocalDate end = project.getDueDate();
         List<LocalDate> days = start.datesUntil(end.plusDays(1)).toList();
         List<Month> months = new ArrayList<>();
         for (LocalDate first = start; !first.isAfter(end);) {
@@ -36,6 +33,6 @@ public record GanttChart(LocalDate start, LocalDate end, int page, int pages,
                     last.isBefore(first) ? 0 : ChronoUnit.DAYS.between(first, last) + 1);
         }).toList();
         Long todayOffset = today.isBefore(start) || today.isAfter(end) ? null : ChronoUnit.DAYS.between(start, today);
-        return new GanttChart(start, end, page, pages, days, months, rows, todayOffset);
+        return new GanttChart(start, end, days, months, rows, todayOffset);
     }
 }

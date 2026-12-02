@@ -3,6 +3,8 @@ package com.kumitate;
 import com.kumitate.mapper.UserMapper;
 import com.kumitate.mapper.TaskMapper;
 import com.kumitate.security.KumitateUser;
+import com.kumitate.model.User;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +24,46 @@ import static org.hamcrest.Matchers.containsString;
 @SpringBootTest @Transactional @EnabledIfEnvironmentVariable(named="KUMITATE_DB_TEST",matches="true")
 class TaskDatabaseTest {
     @Autowired WebApplicationContext context; @Autowired UserMapper users; @Autowired TaskMapper tasks; @Autowired JdbcTemplate jdbc;
+    private User fixtureUser(String name, String role) {
+        var u = new User(); u.setUsername("d12_" + UUID.randomUUID().toString().replace("-", ""));
+        u.setName(name); u.setRole(role); u.setPasswordHash("test-fixture-hash"); users.insert(u); return u;
+    }
+    @Test void changingAssigneeRefreshesGanttWithoutChangingBar() throws Exception {
+        var admin=fixtureUser("検証管理者", "ADMIN"); var a=fixtureUser("担当者テスト甲", "USER"); var b=fixtureUser("担当者テスト乙", "USER");
+        var auth=user(new KumitateUser(admin)); var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        String project=mvc.perform(post("/projects").with(auth).with(csrf()).param("name","担当変更検証")
+            .param("managerId",admin.getId().toString()).param("startDate","2026-12-01").param("dueDate","2027-04-01")
+            .param("status","NOT_STARTED")).andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        String projectId=project.substring(project.lastIndexOf('/')+1);
+        String path=mvc.perform(post("/tasks").with(auth).with(csrf()).param("projectId",projectId)
+            .param("name","担当変更タスク").param("assigneeId",a.getId().toString()).param("startDate","2027-02-27")
+            .param("dueDate","2027-03-02").param("status","IN_PROGRESS")).andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        long taskId=Long.parseLong(path.substring(path.lastIndexOf('/')+1));
+        String before=mvc.perform(get(project).param("tab","gantt").with(auth)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(before.contains("担当者テスト甲")); assertTrue(before.contains("left:calc(88 * 42px);width:calc(4 * 42px)"));
+        mvc.perform(post(path+"/update").with(auth).with(csrf()).param("projectId",projectId)
+            .param("name","担当変更タスク").param("assigneeId",b.getId().toString()).param("startDate","2027-02-27")
+            .param("dueDate","2027-03-02").param("status","IN_PROGRESS")).andExpect(redirectedUrl(path));
+        assertEquals(b.getId(), jdbc.queryForObject("SELECT assignee_id FROM tasks WHERE id=?", Long.class, taskId));
+        var saved=tasks.findById(taskId); assertEquals("IN_PROGRESS", saved.getStatus());
+        assertEquals(java.time.LocalDate.parse("2027-02-27"), saved.getStartDate()); assertEquals(java.time.LocalDate.parse("2027-03-02"), saved.getDueDate());
+        String after=mvc.perform(get(project).param("tab","gantt").with(auth)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(after.contains("担当者テスト乙")); assertFalse(after.contains("担当者テスト甲"));
+        assertTrue(after.contains("left:calc(88 * 42px);width:calc(4 * 42px)")); assertTrue(after.contains("gantt-bar IN_PROGRESS"));
+    }
+    @Test void taskCrudRefreshesGantt() throws Exception {
+        var admin=users.findByUsername("admin"); var auth=user(new KumitateUser(admin)); var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        String p=mvc.perform(post("/projects").with(auth).with(csrf()).param("name","Day12連動検証").param("managerId",admin.getId().toString()).param("startDate","2026-12-01").param("dueDate","2027-04-01").param("status","NOT_STARTED")).andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        String id=p.substring(p.lastIndexOf('/')+1);
+        String path=mvc.perform(post("/tasks").with(auth).with(csrf()).param("projectId",id).param("name","登録タスク").param("assigneeId",admin.getId().toString()).param("startDate","2027-02-27").param("dueDate","2027-03-02").param("status","NOT_STARTED")).andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        mvc.perform(get(p).param("tab","gantt").with(auth)).andExpect(status().isOk()).andExpect(content().string(containsString("登録タスク"))).andExpect(content().string(containsString("left:calc(88 * 42px);width:calc(4 * 42px)"))).andExpect(content().string(containsString("未着手 1件")));
+        mvc.perform(post(path+"/update").with(auth).with(csrf()).param("projectId",id).param("name","変更タスク").param("assigneeId",admin.getId().toString()).param("startDate","2027-03-01").param("dueDate","2027-03-03").param("status","COMPLETED")).andExpect(redirectedUrl(path));
+        mvc.perform(get(p).param("tab","gantt").with(auth)).andExpect(content().string(containsString("変更タスク"))).andExpect(content().string(containsString("left:calc(90 * 42px);width:calc(3 * 42px)"))).andExpect(content().string(containsString("完了 1件"))).andExpect(content().string(containsString("進捗率 100%")));
+        mvc.perform(post(path+"/delete").with(auth).with(csrf())).andExpect(redirectedUrl("/tasks"));
+        mvc.perform(get(p).param("tab","gantt").with(auth)).andExpect(content().string(containsString("関連タスクはありません。"))).andExpect(content().string(containsString("進捗率 0%")));
+        mvc.perform(post(p+"/edit").with(auth).with(csrf()).param("name","Day12連動検証").param("managerId",admin.getId().toString()).param("startDate","2026-12-01").param("dueDate","2027-05-01").param("status","NOT_STARTED")).andExpect(redirectedUrl(p));
+        mvc.perform(get(p+"/schedule").with(auth)).andExpect(content().string(containsString("--days:152")));
+    }
     @Test void editDeleteAndProgressAreRolledBack() throws Exception {
         var admin=users.findByUsername("admin"); var auth=user(new KumitateUser(admin)); var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         String p=mvc.perform(post("/projects").with(auth).with(csrf()).param("name","Day10検証案件").param("managerId",admin.getId().toString()).param("startDate","2026-12-01").param("dueDate","2026-12-31").param("status","NOT_STARTED")).andReturn().getResponse().getRedirectedUrl();

@@ -9,6 +9,7 @@ import com.kumitate.security.KumitateUser;
 import com.kumitate.security.AccountRevisions;
 import com.kumitate.service.ProjectService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -18,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import static org.mockito.ArgumentMatchers.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -28,6 +30,40 @@ class ProjectControllerTest {
     @Autowired MockMvc mvc;
     @MockitoBean ProjectService service; @MockitoBean UserMapper users; @MockitoBean UserDetailsService details; @MockitoBean AccountRevisions revisions;
     KumitateUser principal(String role){User u=new User();u.setId(1L);u.setName("名前");u.setUsername("test");u.setRole(role);u.setPasswordHash("hash");when(users.findById(1L)).thenReturn(u);return new KumitateUser(u);}
+    @Test @EnabledIfEnvironmentVariable(named="KUMITATE_GANTT_BENCH",matches="true")
+    void measureLongGanttRendering() throws Exception {
+        var start=LocalDate.of(2026,1,1); var auth=user(principal("ADMIN"));
+        for (int months : new int[]{3,6,12,36,60}) for (int count : new int[]{10,50,100}) {
+            Project p=new Project(); p.setId(42L); p.setName("性能検証"); p.setStartDate(start); p.setDueDate(start.plusMonths(months).minusDays(1)); p.setStatus("IN_PROGRESS");
+            var rows=new java.util.ArrayList<com.kumitate.model.Task>();
+            for(int i=0;i<count;i++){var task=new com.kumitate.model.Task();task.setId((long)i+1);task.setName("検証タスク"+i);task.setStartDate(start);task.setDueDate(p.getDueDate());task.setStatus("IN_PROGRESS");rows.add(task);}
+            when(service.get(42L)).thenReturn(p); when(service.tasks(42L)).thenReturn(rows);
+            mvc.perform(get("/projects/42/schedule").with(auth)).andExpect(status().isOk());
+            long started=System.nanoTime(); var result=mvc.perform(get("/projects/42/schedule").with(auth)).andExpect(status().isOk()).andReturn(); long elapsed=System.nanoTime()-started;
+            String html=result.getResponse().getContentAsString(); long days=java.time.temporal.ChronoUnit.DAYS.between(start,p.getDueDate())+1;
+            assertEquals(days, html.split("class=\"gantt-day ",-1).length-1); assertEquals(count,html.split("class=\"gantt-track\"",-1).length-1);
+            assertTrue(html.contains("title=\""+start+"\"")); assertTrue(html.contains("title=\""+p.getDueDate()+"\""));
+            assertTrue(html.contains("left:calc(0 * 42px);width:calc("+days+" * 42px)"));
+            System.out.printf("GANTT_BENCH months=%d tasks=%d days=%d width_px=%d html_bytes=%d elapsed_ms=%.1f%n",months,count,days,days*42,result.getResponse().getContentAsByteArray().length,elapsed/1_000_000.0);
+        }
+    }
+    @Test void weekdayHolidayIsStyledLikeWeekend() throws Exception {
+        Project p=new Project(); p.setId(42L); p.setName("祝日確認"); p.setStartDate(LocalDate.parse("2026-09-21")); p.setDueDate(LocalDate.parse("2026-09-24")); p.setStatus("IN_PROGRESS");
+        when(service.get(42L)).thenReturn(p);
+        mvc.perform(get("/projects/42/schedule").with(user(principal("USER"))))
+            .andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("class=\"gantt-day  weekend \" title=\"2026-09-22\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("class=\"gantt-day   \" title=\"2026-09-24\"")));
+    }
+    @Test void yearBoundaryAndDatesOutsideHolidayDataKeepWorking() throws Exception {
+        Project p=new Project(); p.setId(42L); p.setName("年またぎ"); p.setStartDate(LocalDate.parse("2027-12-31")); p.setDueDate(LocalDate.parse("2028-01-03")); p.setStatus("IN_PROGRESS");
+        var task=new com.kumitate.model.Task(); task.setId(7L); task.setName("年またぎタスク"); task.setStartDate(p.getStartDate()); task.setDueDate(p.getDueDate()); task.setStatus("IN_PROGRESS");
+        when(service.get(42L)).thenReturn(p); when(service.tasks(42L)).thenReturn(java.util.List.of(task));
+        mvc.perform(get("/projects/42/schedule").with(user(principal("USER")))).andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("title=\"2028-01-03\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("left:calc(0 * 42px);width:calc(4 * 42px)")))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("元日"))));
+    }
     @Test void scheduleAccessAndProjectScope() throws Exception {
         Project p=new Project(); p.setId(42L); p.setName("対象案件"); p.setStartDate(LocalDate.parse("2026-12-01")); p.setDueDate(LocalDate.parse("2026-12-31")); p.setStatus("COMPLETED");
         when(service.get(42L)).thenReturn(p);
