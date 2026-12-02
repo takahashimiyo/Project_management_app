@@ -26,6 +26,23 @@ class MapperIntegrationTest {
     @Autowired DataSource dataSource;
 
     @Test
+    void dashboardCountsMatchActualRowsWithoutJoinMultiplication() {
+        var p = projects.countByStatus();
+        var t = tasks.countByStatus();
+        var projectRows = projects.findAll();
+        var taskRows = tasks.findAll();
+        assertEquals(projectRows.size(), p.total());
+        assertEquals(projectRows.stream().filter(row -> row.getStatus().equals("NOT_STARTED")).count(), p.notStarted());
+        assertEquals(projectRows.stream().filter(row -> row.getStatus().equals("IN_PROGRESS")).count(), p.inProgress());
+        assertEquals(projectRows.stream().filter(row -> row.getStatus().equals("COMPLETED")).count(), p.completed());
+        assertEquals(taskRows.size(), t.total());
+        assertEquals(taskRows.stream().filter(row -> row.getStatus().equals("NOT_STARTED")).count(), t.notStarted());
+        assertEquals(taskRows.stream().filter(row -> row.getStatus().equals("IN_PROGRESS")).count(), t.inProgress());
+        assertEquals(taskRows.stream().filter(row -> row.getStatus().equals("COMPLETED")).count(), t.completed());
+        assertEquals(0, new com.kumitate.dto.StatusCounts(0, 0, 0, 0).getCompletedPercent());
+    }
+
+    @Test
     void readsSampleDataAndVerifiesPasswords() throws Exception {
         assertTrue(users.findAll().stream().map(u -> u.getId()).toList().containsAll(java.util.List.of(1L, 2L, 3L)));
         assertTrue(projects.findAll().stream().map(p -> p.getId()).toList().containsAll(java.util.List.of(1L, 2L)));

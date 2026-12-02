@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface ProjectMapper {
+    com.kumitate.dto.StatusCounts countByStatus();
     List<Project> findAll();
     Project findById(@Param("id") Long id);
     int insert(Project project);

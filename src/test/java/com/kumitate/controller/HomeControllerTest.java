@@ -31,6 +31,12 @@ class HomeControllerTest {
     @MockitoBean UserDetailsService users;
     @MockitoBean UserMapper mapper;
     @MockitoBean com.kumitate.security.AccountRevisions revisions;
+    @MockitoBean com.kumitate.service.DashboardService dashboardService;
+
+    @org.junit.jupiter.api.BeforeEach void dashboardCounts() {
+        var empty = new com.kumitate.dto.StatusCounts(0, 0, 0, 0);
+        when(dashboardService.getDashboard()).thenReturn(new com.kumitate.service.DashboardService.Dashboard(empty, empty));
+    }
 
     private KumitateUser principal(String role) {
         User record = new User(); record.setId(1L); record.setUsername("member"); record.setName("<名前>"); record.setRole(role); record.setPasswordHash("unused"); when(mapper.findById(1L)).thenReturn(record);
@@ -49,6 +55,19 @@ class HomeControllerTest {
             .andExpect(content().string(org.hamcrest.Matchers.containsString("&lt;名前&gt;")));
         mvc.perform(get("/dashboard").with(user(principal("USER"))))
             .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("ユーザー管理"))));
+    }
+
+    @Test void dashboardShowsCountsAndLinksForBothRoles() throws Exception {
+        var projects = new com.kumitate.dto.StatusCounts(4, 1, 3, 0);
+        var tasks = new com.kumitate.dto.StatusCounts(9, 3, 2, 4);
+        when(dashboardService.getDashboard()).thenReturn(new com.kumitate.service.DashboardService.Dashboard(projects, tasks));
+        for (String role : new String[]{"ADMIN", "USER"}) {
+            mvc.perform(get("/dashboard").with(user(principal(role))))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString(">9</strong>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/projects\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/tasks\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("ステータスの内訳")));
+        }
     }
 
     @Test void loginAndProtectedResources() throws Exception {

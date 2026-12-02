@@ -1,22 +1,28 @@
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ダッシュボード | Kumitate</title><link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ダッシュボード | Kumitate</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
 <body>
 <div th:replace="~{fragments/layout :: header}"></div>
 <div class="app-layout">
   <div th:replace="~{fragments/layout :: navigation}"></div>
-  <main class="main-content" id="main-content">
+  <main class="main-content dashboard" id="main-content">
     <p class="breadcrumb">ダッシュボード</p>
-    <h1>ダッシュボード</h1>
-    <p class="subtitle">制作の進捗を、チームで見える化。</p>
-    <section class="welcome-card" aria-labelledby="welcome-title">
-      <h2 id="welcome-title">ログインしました。</h2>
-      <p><span th:text="${displayName}"></span>さん、こんにちは。</p>
-      <p>ダッシュボードの集計機能は今後追加予定です。</p>
+    <div class="page-heading"><div><h1>ダッシュボード</h1><p class="subtitle">プロジェクトとタスクの状況をひと目で確認できます。</p></div>
+      <time class="dashboard-date" th:datetime="${currentDate}" th:text="${#temporals.format(currentDate, 'yyyy年M月d日')}"></time></div>
+    <section class="card dashboard-section" th:each="item : ${ {'projects', 'tasks'} }" th:with="counts=${item == 'projects' ? dashboard.projects : dashboard.tasks}">
+      <h2 th:text="${item == 'projects' ? 'プロジェクト状況' : 'タスク状況'}"></h2>
+      <p class="dashboard-caption" th:text="${item == 'projects' ? '現在のプロジェクトのステータス別件数' : '現在のタスクのステータス別件数'}"></p>
+      <dl class="dashboard-counts">
+        <div class="count-tile"><dt>すべて</dt><dd><strong th:text="${counts.total}"></strong> 件</dd></div>
+        <div class="count-tile pending"><dt>未着手</dt><dd><strong th:text="${counts.notStarted}"></strong> 件</dd></div>
+        <div class="count-tile progress"><dt>進行中</dt><dd><strong th:text="${counts.inProgress}"></strong> 件</dd></div>
+        <div class="count-tile complete"><dt>完了</dt><dd><strong th:text="${counts.completed}"></strong> 件</dd></div>
+      </dl>
+      <p class="dashboard-empty" th:if="${counts.total == 0}">登録されたデータはありません。<a th:if="${item == 'projects' and isAdmin}" th:href="@{/projects/new}">プロジェクトを登録する</a></p>
+      <div class="dashboard-footer"><div class="dashboard-breakdown"><span>ステータスの内訳</span>
+        <div class="dashboard-bar" aria-hidden="true"><span class="pending" th:style="|width: ${counts.notStartedPercent}%|"></span><span class="progress" th:style="|width: ${counts.inProgressPercent}%|"></span><span class="complete" th:style="|width: ${counts.completedPercent}%|"></span></div></div>
+        <a th:href="${item == 'projects' ? '/projects' : '/tasks'}" th:text="${item == 'projects' ? 'プロジェクト一覧へ ›' : 'タスク一覧へ ›'}"></a></div>
     </section>
   </main>
-</div>
-</body></html>
+</div></body></html>

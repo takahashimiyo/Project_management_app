@@ -24,6 +24,9 @@ import static org.hamcrest.Matchers.containsString;
 @SpringBootTest @Transactional @EnabledIfEnvironmentVariable(named="KUMITATE_DB_TEST",matches="true")
 class TaskDatabaseTest {
     @Autowired WebApplicationContext context; @Autowired UserMapper users; @Autowired TaskMapper tasks; @Autowired JdbcTemplate jdbc;
+    private com.kumitate.service.DashboardService.Dashboard dashboard(org.springframework.test.web.servlet.MockMvc mvc, org.springframework.test.web.servlet.request.RequestPostProcessor auth) throws Exception {
+        return (com.kumitate.service.DashboardService.Dashboard) mvc.perform(get("/dashboard").with(auth)).andExpect(status().isOk()).andReturn().getModelAndView().getModel().get("dashboard");
+    }
     private User fixtureUser(String name, String role) {
         var u = new User(); u.setUsername("d12_" + UUID.randomUUID().toString().replace("-", ""));
         u.setName(name); u.setRole(role); u.setPasswordHash("test-fixture-hash"); users.insert(u); return u;
@@ -53,13 +56,18 @@ class TaskDatabaseTest {
     }
     @Test void taskCrudRefreshesGantt() throws Exception {
         var admin=users.findByUsername("admin"); var auth=user(new KumitateUser(admin)); var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        var initial=dashboard(mvc,auth);
         String p=mvc.perform(post("/projects").with(auth).with(csrf()).param("name","Day12連動検証").param("managerId",admin.getId().toString()).param("startDate","2026-12-01").param("dueDate","2027-04-01").param("status","NOT_STARTED")).andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertEquals(initial.projects().total()+1,dashboard(mvc,auth).projects().total());
         String id=p.substring(p.lastIndexOf('/')+1);
         String path=mvc.perform(post("/tasks").with(auth).with(csrf()).param("projectId",id).param("name","登録タスク").param("assigneeId",admin.getId().toString()).param("startDate","2027-02-27").param("dueDate","2027-03-02").param("status","NOT_STARTED")).andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertEquals(initial.tasks().notStarted()+1,dashboard(mvc,auth).tasks().notStarted());
         mvc.perform(get(p).param("tab","gantt").with(auth)).andExpect(status().isOk()).andExpect(content().string(containsString("登録タスク"))).andExpect(content().string(containsString("left:calc(88 * 42px);width:calc(4 * 42px)"))).andExpect(content().string(containsString("未着手 1件")));
         mvc.perform(post(path+"/update").with(auth).with(csrf()).param("projectId",id).param("name","変更タスク").param("assigneeId",admin.getId().toString()).param("startDate","2027-03-01").param("dueDate","2027-03-03").param("status","COMPLETED")).andExpect(redirectedUrl(path));
+        assertEquals(initial.tasks().completed()+1,dashboard(mvc,auth).tasks().completed());
         mvc.perform(get(p).param("tab","gantt").with(auth)).andExpect(content().string(containsString("変更タスク"))).andExpect(content().string(containsString("left:calc(90 * 42px);width:calc(3 * 42px)"))).andExpect(content().string(containsString("完了 1件"))).andExpect(content().string(containsString("進捗率 100%")));
         mvc.perform(post(path+"/delete").with(auth).with(csrf())).andExpect(redirectedUrl("/tasks"));
+        assertEquals(initial.tasks(),dashboard(mvc,auth).tasks());
         mvc.perform(get(p).param("tab","gantt").with(auth)).andExpect(content().string(containsString("関連タスクはありません。"))).andExpect(content().string(containsString("進捗率 0%")));
         mvc.perform(post(p+"/edit").with(auth).with(csrf()).param("name","Day12連動検証").param("managerId",admin.getId().toString()).param("startDate","2026-12-01").param("dueDate","2027-05-01").param("status","NOT_STARTED")).andExpect(redirectedUrl(p));
         mvc.perform(get(p+"/schedule").with(auth)).andExpect(content().string(containsString("--days:152")));

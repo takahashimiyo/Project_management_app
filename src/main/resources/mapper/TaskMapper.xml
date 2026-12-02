@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.kumitate.mapper.TaskMapper">
+    <select id="countByStatus" resultType="com.kumitate.dto.StatusCounts">
+        SELECT COUNT(*) AS total, COUNT(CASE WHEN status = 'NOT_STARTED' THEN 1 END) AS notStarted,
+               COUNT(CASE WHEN status = 'IN_PROGRESS' THEN 1 END) AS inProgress,
+               COUNT(CASE WHEN status = 'COMPLETED' THEN 1 END) AS completed FROM tasks
+    </select>
     <select id="findAll" resultType="com.kumitate.model.Task">SELECT * FROM tasks ORDER BY due_date, id</select>
     <select id="findById" resultType="com.kumitate.model.Task">SELECT * FROM tasks WHERE id = #{id}</select>
     <select id="findByIdForUpdate" resultType="com.kumitate.model.Task">SELECT * FROM tasks WHERE id = #{id} FOR UPDATE</select>
