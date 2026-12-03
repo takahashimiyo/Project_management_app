@@ -1,14 +1,20 @@
 # Kumitate
 
+## Day 13 Phase 2 一覧連携（正式完了）
+
+`/projects` と `/tasks` に状態絞り込みを追加。`completion=incomplete` または `status=NOT_STARTED/IN_PROGRESS/COMPLETED` を指定できます。タスク一覧は `assignee=me/ユーザーID`、`due=overdue/today/upcoming/through7` をANDで指定でき、納期指定時は未完了に限定します。ダッシュボードのサマリー・納期・本人・進捗・状態別件数から該当一覧へ移動できます。絞り込み操作にはJavaScriptが必要です。
+
+Docker Desktopを起動し `docker compose up -d --wait`、`./mvnw.cmd spring-boot:run` の後、`http://localhost:8080/dashboard` にログインします。本人のブラウザ確認は81/81項目、不具合0件で、正式完了承認9/9項目を受けました。最終 `clean verify` は分離DB90件全成功、開発DB90件中65件成功・25件スキップ、失敗・エラー0。既存DBのデータと構造を保持し、増加した採番値は戻していません。正式なUIはPhase 3で、実装は別途指示待ちです。詳しい検証結果と手順は [Phase 2実装結果](documents/dashboard_revision/Day13_Phase2_実装結果.md) を参照してください。
+
 ## Day 13 ダッシュボード（Phase 1正式完了）
 
 `/dashboard` は認証済みの管理者・一般ユーザーに全案件・全タスクの同じ集計を表示します。各カードの「すべて」は全件数、未着手・進行中・完了はそれぞれ `NOT_STARTED`・`IN_PROGRESS`・`COMPLETED` の件数です。内訳バーは各状態の件数を全件数で割った割合で、0件では空のバーと案内を表示します。現在日付はAsia/Tokyoです。管理者には案件0件時に登録リンクを表示します。
 
-状態別件数は条件付き `COUNT` で取得します。Phase 1では納期一覧、本人の未完了タスク、案件別進捗を確認用の仮UIに追加しました。取得は読み取り専用で、案件進捗は関連タスクを集約します。DBエラーを0件として扱いません。正式な一覧絞り込み連携とデザイン反映は未実装です。
+状態別件数は条件付き `COUNT` で取得します。Phase 1では納期一覧、本人の未完了タスク、案件別進捗を確認用の仮UIに追加しました。取得は読み取り専用で、案件進捗は関連タスクを集約します。DBエラーを0件として扱いません。Phase 2の一覧絞り込み連携は実装済み、正式なデザイン反映は未実装です。
 
 基本動作は利用者が確認済みです。ブラッシュアップ実装と改修後の検証が残るためDay 13は未完了です。複数年ガントのブラウザ性能、実DB・ネットワーク応答、SQL回数、大量データ、競合・障害試験、2028年以降の祝日更新と設計資料との差異は引き続き後続課題です。
 
-基本実装、第1段階の設計、第2段階の実装前確認は正式完了・push済み。Phase 1のデータ取得・集計は2026-12-03に受入基準を満たし正式完了しました。本人による仮UIのブラウザ確認は41/41項目、不具合なしです。Phase 2は別途指示待ち、Phase 2〜4は未着手、Day 13全体は未完了です。詳細は[Phase 1実装結果](documents/dashboard_revision/Day13_Phase1_実装結果.md)を参照してください。
+基本実装、第1段階の設計、第2段階の実装前確認は正式完了・push済み。Phase 1のデータ取得・集計は2026-12-03に受入基準を満たし正式完了しました。本人による仮UIのブラウザ確認は41/41項目、不具合なしです。Phase 2も正式完了し、Phase 3・4は未着手、Day 13全体は未完了です。詳細は[Phase 1実装結果](documents/dashboard_revision/Day13_Phase1_実装結果.md)を参照してください。
 
 2026-12-03の追加検証では、同一ソースの `clean verify` が分離DB80件全成功、開発DB80件中59件成功・21件スキップ、失敗・エラー0でした。既存DBの全行・定義・索引はテスト前後で保持されました。この結果をPhase 2の回帰基準とします。画面は確認用仮UIで、正式なデザイン反映はPhase 3です。
 
@@ -31,9 +37,9 @@
 
 基本ダッシュボードの状態別集計にPhase 1の集計・確認用仮UIを追加。改修前基準は開発DB 50成功・失敗0・スキップ9、分離DB 59成功・失敗0・スキップ0。
 
-ダッシュボードの正式カンプ反映とS03・S07一覧の絞り込み、件数・入力エラー・条件引継ぎは承認済みの改修設計であり未実装。正式な一覧画像は [ワイヤーフレーム](documents/list_revision/wireframes/) と [デザインカンプ](documents/list_revision/designs/)、ダッシュボードは [設計資料](documents/dashboard_revision/) に保存。旧画面資料も保持する。詳細は [仕様書](documents/Kumitate_仕様書_v1.2.html#day13-list)、[デザインガイド](documents/Kumitate_design_guideline.html#day13-list-design)、[整合性確認表](documents/dashboard_revision/Day13_整合性確認.md)。
+S03・S07一覧の絞り込み、件数・入力エラー・条件引継ぎはPhase 2で実装済み。ダッシュボードと一覧の正式カンプ反映はPhase 3で行う。正式な一覧画像は [ワイヤーフレーム](documents/list_revision/wireframes/) と [デザインカンプ](documents/list_revision/designs/)、ダッシュボードは [設計資料](documents/dashboard_revision/) に保存。旧画面資料も保持する。詳細は [仕様書](documents/Kumitate_仕様書_v1.2.html#day13-list)、[デザインガイド](documents/Kumitate_design_guideline.html#day13-list-design)、[整合性確認表](documents/dashboard_revision/Day13_整合性確認.md)。
 
-2026-12-02に利用者が設計資料7件とHTML表示を確認・承認し、第1段階は正式完了。実DBの実装前確認も正式完了。Phase 1の現状は上記の結果資料を参照し、Phase 2〜4は未着手、Day 13全体は未完了。23.5〜42時間は承認済みの暫定概算であり、確定工数・実測値ではない。Day 14以降の計画は実際の進捗と残り稼働時間を踏まえて見直す。
+2026-12-02に利用者が設計資料7件とHTML表示を確認・承認し、第1段階は正式完了。実DBの実装前確認も正式完了。Phase 2は正式完了、Phase 3・4は未着手、Day 13全体は未完了。23.5〜42時間は承認済みの暫定概算であり、確定工数・実測値ではない。Day 14以降の計画は実際の進捗と残り稼働時間を踏まえて見直す。
 
 
 ## Day 12 ガントチャート（完了）

@@ -20,6 +20,8 @@ public class ProjectService {
     private final TaskMapper tasks;
     public ProjectService(ProjectMapper projects, UserMapper users, TaskMapper tasks){this.projects=projects;this.users=users;this.tasks=tasks;}
     public List<Project> all(){return projects.findAll();}
+    public List<Project> filtered(com.kumitate.dto.ListFilter filter){return projects.findFiltered(filter.completion(),filter.status());}
+    public long total(){return projects.countByStatus().total();}
     public Project get(Long id){Project project=projects.findById(id); if(project==null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "対象データが見つかりません。"); return project;}
     public List<User> managers(){return users.findAll();}
     public User manager(Long id){return users.findById(id);}

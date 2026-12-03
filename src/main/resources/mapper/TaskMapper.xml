@@ -7,6 +7,19 @@
                COUNT(CASE WHEN status = 'COMPLETED' THEN 1 END) AS completed FROM tasks
     </select>
     <select id="findAll" resultType="com.kumitate.model.Task">SELECT * FROM tasks ORDER BY due_date, id</select>
+    <select id="findFiltered" resultType="com.kumitate.model.Task">
+        SELECT * FROM tasks <where>
+        <if test="completion != null or due != null">AND status IN ('NOT_STARTED','IN_PROGRESS')</if>
+        <if test="status != null">AND status = #{status}</if>
+        <if test="assignee != null">AND assignee_id = #{assignee}</if>
+        <choose>
+            <when test="due == 'overdue'">AND due_date &lt; #{date}</when>
+            <when test="due == 'today'">AND due_date = #{date}</when>
+            <when test="due == 'upcoming'">AND due_date &gt; #{date} AND due_date &lt;= #{end}</when>
+            <when test="due == 'through7'">AND due_date &lt;= #{end}</when>
+        </choose>
+        </where> ORDER BY due_date, id
+    </select>
     <select id="findById" resultType="com.kumitate.model.Task">SELECT * FROM tasks WHERE id = #{id}</select>
     <select id="findByIdForUpdate" resultType="com.kumitate.model.Task">SELECT * FROM tasks WHERE id = #{id} FOR UPDATE</select>
     <select id="findByProjectId" resultType="com.kumitate.model.Task">SELECT * FROM tasks WHERE project_id = #{projectId} ORDER BY start_date, due_date, id</select>

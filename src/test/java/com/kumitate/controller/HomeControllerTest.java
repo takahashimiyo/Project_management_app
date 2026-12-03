@@ -87,6 +87,21 @@ class HomeControllerTest {
         mvc.perform(post("/login").with(csrf()).param("username", "").param("password", ""))
             .andExpect(forwardedUrl("/login")).andExpect(request().attribute("usernameError", org.hamcrest.Matchers.notNullValue())).andExpect(request().attribute("passwordError", org.hamcrest.Matchers.notNullValue()));
     }
+    @Test void listLinksCarryDashboardConditions() throws Exception {
+        var empty=new com.kumitate.dto.StatusCounts(0,0,0,0);
+        var due=new com.kumitate.dto.DashboardData.DueCounts(0,0,0,0);
+        for (String selection : new String[]{"all","me","2"}) for (String tab : new String[]{"all","overdue","today","upcoming"}) {
+            var data=new com.kumitate.dto.DashboardData(java.time.LocalDate.of(2026,12,2),empty,empty,due,due,java.util.List.of(),0,java.util.List.of(),java.util.List.of(),java.util.List.of(),tab,selection);
+            when(dashboardService.getDashboard(1L,tab,selection)).thenReturn(data);
+            String query="completion=incomplete&amp;"+(selection.equals("all") ? "" : "assignee="+selection+"&amp;")+"due="+(tab.equals("all") ? "through7" : tab);
+            mvc.perform(get("/dashboard").with(user(principal("USER"))).param("assignee",selection).param("due",tab))
+                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/tasks?"+query+"\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/tasks?completion=incomplete&amp;assignee=me\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/projects?completion=incomplete\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/projects?status=IN_PROGRESS\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/tasks?status=COMPLETED\"")));
+        }
+    }
     @Test void rejectsInvalidAndRepeatedDashboardConditions() throws Exception {
         var auth=user(principal("USER"));
         mvc.perform(get("/dashboard").with(auth).param("due","bad")).andExpect(status().isBadRequest());

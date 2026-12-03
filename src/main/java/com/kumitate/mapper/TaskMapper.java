@@ -9,6 +9,9 @@ import org.apache.ibatis.annotations.Param;
 public interface TaskMapper {
     com.kumitate.dto.StatusCounts countByStatus();
     List<Task> findAll();
+    List<Task> findFiltered(@Param("completion") String completion, @Param("status") String status,
+                           @Param("assignee") Long assignee, @Param("due") String due,
+                           @Param("date") java.time.LocalDate date, @Param("end") java.time.LocalDate end);
     Task findById(@Param("id") Long id);
     Task findByIdForUpdate(@Param("id") Long id);
     List<Task> findByProjectId(@Param("projectId") Long projectId);

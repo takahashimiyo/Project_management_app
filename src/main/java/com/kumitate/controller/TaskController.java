@@ -19,7 +19,20 @@ public class TaskController {
     private final TaskService service;
     public TaskController(TaskService service){this.service=service;}
     @ModelAttribute void layout(@AuthenticationPrincipal KumitateUser user, Model model){model.addAttribute("displayName",user.getDisplayName());model.addAttribute("roleLabel",user.getRoleLabel());model.addAttribute("isAdmin","ADMIN".equals(user.getRole()));model.addAttribute("activeMenu","tasks");}
-    @GetMapping public String list(Model model){model.addAttribute("tasks",service.all());model.addAttribute("projects",service.projects());model.addAttribute("users",service.users());return "tasks/list";}
+    @GetMapping @org.springframework.transaction.annotation.Transactional(readOnly=true) public String list(jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response, @AuthenticationPrincipal KumitateUser actor, Model model){
+        model.addAttribute("users",service.users().stream().map(u -> new com.kumitate.dto.DashboardData.UserOption(u.getId(),u.getName())).toList());
+        com.kumitate.dto.ListFilter filter;
+        try {
+            filter=com.kumitate.dto.ListFilter.from(request,true);
+            var tasks=service.filtered(filter,actor.getId());
+            model.addAttribute("filter",filter); model.addAttribute("tasks",tasks); model.addAttribute("total",service.total());
+            model.addAttribute("projects",service.projects());
+        } catch (IllegalArgumentException ex) {
+            response.setStatus(400); model.addAttribute("filter",com.kumitate.dto.ListFilter.safeSelections(request,true));
+            model.addAttribute("filterError",ex.getMessage() == null ? "絞り込み条件を確認してください。" : ex.getMessage());
+        }
+        return "tasks/list";
+    }
     @GetMapping("/{id}") public String detail(@PathVariable Long id, Model model){var t=service.get(id);model.addAttribute("record",t);model.addAttribute("project",service.project(t.getProjectId()));model.addAttribute("assignee",service.user(t.getAssigneeId()));return "tasks/detail";}
     @GetMapping("/new") public String form(@RequestParam(required=false) Long projectId, Model model){TaskForm f=new TaskForm();f.setProjectId(projectId);f.setStatus("NOT_STARTED");model.addAttribute("taskForm",f);model.addAttribute("returnProjectId",projectId);choices(model);return "tasks/form";}
     @PostMapping public String create(@Valid @ModelAttribute TaskForm form, BindingResult errors, @RequestParam(required=false) Long returnProjectId, @AuthenticationPrincipal KumitateUser actor, Model model, RedirectAttributes flash){

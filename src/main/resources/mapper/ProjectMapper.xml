@@ -7,6 +7,12 @@
                COUNT(CASE WHEN status = 'COMPLETED' THEN 1 END) AS completed FROM projects
     </select>
     <select id="findAll" resultType="com.kumitate.model.Project">SELECT * FROM projects ORDER BY due_date, id</select>
+    <select id="findFiltered" resultType="com.kumitate.model.Project">
+        SELECT * FROM projects <where>
+        <if test="completion != null">AND status IN ('NOT_STARTED','IN_PROGRESS')</if>
+        <if test="status != null">AND status = #{status}</if>
+        </where> ORDER BY due_date, id
+    </select>
     <select id="findById" resultType="com.kumitate.model.Project">SELECT * FROM projects WHERE id = #{id}</select>
     <select id="findByIdForUpdate" resultType="com.kumitate.model.Project">SELECT * FROM projects WHERE id = #{id} FOR UPDATE</select>
     <update id="update">UPDATE projects SET name=#{name}, client_name=#{clientName}, manager_id=#{managerId}, start_date=#{startDate}, due_date=#{dueDate}, status=#{status}, description=#{description}, updated_by=#{updatedBy}, updated_at=CURRENT_TIMESTAMP WHERE id=#{id}</update>
