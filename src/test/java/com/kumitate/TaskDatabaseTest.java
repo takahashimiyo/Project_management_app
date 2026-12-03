@@ -24,8 +24,8 @@ import static org.hamcrest.Matchers.containsString;
 @SpringBootTest @Transactional @EnabledIfEnvironmentVariable(named="KUMITATE_DB_TEST",matches="true")
 class TaskDatabaseTest {
     @Autowired WebApplicationContext context; @Autowired UserMapper users; @Autowired TaskMapper tasks; @Autowired JdbcTemplate jdbc;
-    private com.kumitate.service.DashboardService.Dashboard dashboard(org.springframework.test.web.servlet.MockMvc mvc, org.springframework.test.web.servlet.request.RequestPostProcessor auth) throws Exception {
-        return (com.kumitate.service.DashboardService.Dashboard) mvc.perform(get("/dashboard").with(auth)).andExpect(status().isOk()).andReturn().getModelAndView().getModel().get("dashboard");
+    private com.kumitate.dto.DashboardData dashboard(org.springframework.test.web.servlet.MockMvc mvc, org.springframework.test.web.servlet.request.RequestPostProcessor auth) throws Exception {
+        return (com.kumitate.dto.DashboardData) mvc.perform(get("/dashboard").with(auth)).andExpect(status().isOk()).andReturn().getModelAndView().getModel().get("dashboard");
     }
     private User fixtureUser(String name, String role) {
         var u = new User(); u.setUsername("d12_" + UUID.randomUUID().toString().replace("-", ""));

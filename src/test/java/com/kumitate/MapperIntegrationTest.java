@@ -23,7 +23,33 @@ class MapperIntegrationTest {
     @Autowired UserMapper users;
     @Autowired ProjectMapper projects;
     @Autowired TaskMapper tasks;
+    @Autowired com.kumitate.mapper.DashboardMapper dashboard;
     @Autowired DataSource dataSource;
+
+    @Test
+    void dashboardReadQueriesMatchIndependentRowsForFixedAndTokyoDates() {
+        var rows = tasks.findAll();
+        for (LocalDate date : java.util.List.of(LocalDate.of(2026,12,2), LocalDate.now(java.time.ZoneId.of("Asia/Tokyo")))) {
+            var unfinished = rows.stream().filter(t -> !"COMPLETED".equals(t.getStatus())).toList();
+            for (Long userId : new Long[]{null, 1L, 2L, 3L}) {
+                var filtered = unfinished.stream().filter(t -> userId == null || userId.equals(t.getAssigneeId())).toList();
+                var counts = dashboard.countDue(date,date.plusDays(7),userId);
+                assertEquals(filtered.stream().filter(t -> !t.getDueDate().isAfter(date.plusDays(7))).count(),counts.all());
+                assertEquals(filtered.stream().filter(t -> t.getDueDate().isBefore(date)).count(),counts.overdue());
+                assertEquals(filtered.stream().filter(t -> t.getDueDate().equals(date)).count(),counts.today());
+                assertEquals(filtered.stream().filter(t -> t.getDueDate().isAfter(date) && !t.getDueDate().isAfter(date.plusDays(7))).count(),counts.upcoming());
+                if (userId != null) assertEquals(filtered.size(),dashboard.countMine(userId));
+            }
+        }
+        var expected = projects.findAll().stream().filter(p -> !"COMPLETED".equals(p.getStatus())).limit(5).toList();
+        var actual = dashboard.projectRows();
+        assertEquals(expected.stream().map(p -> p.getId()).toList(),actual.stream().map(p -> p.id()).toList());
+        for (var p : actual) {
+            var related=tasks.findByProjectId(p.id());
+            assertEquals(related.size(),p.totalTasks());
+            assertEquals(com.kumitate.service.ProjectService.progress(related),p.getProgress());
+        }
+    }
 
     @Test
     void dashboardCountsMatchActualRowsWithoutJoinMultiplication() {

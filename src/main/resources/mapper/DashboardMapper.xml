@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kumitate.mapper.DashboardMapper">
+    <sql id="unfinished">t.status IN ('NOT_STARTED', 'IN_PROGRESS')</sql>
+    <sql id="taskColumns">t.id, t.name, p.id AS projectId, p.name AS projectName, u.id AS assigneeId, u.name AS assigneeName, t.due_date AS dueDate, t.status, t.priority</sql>
+    <sql id="taskOrder">ORDER BY t.due_date, CASE WHEN t.priority = 'HIGH' THEN 1 WHEN t.priority = 'LOW' THEN 3 ELSE 2 END, t.id</sql>
+    <select id="countDue" resultType="com.kumitate.dto.DashboardData$DueCounts">
+        SELECT COUNT(CASE WHEN t.due_date &lt;= #{end} THEN 1 END) AS allCount,
+        COUNT(CASE WHEN t.due_date &lt; #{date} THEN 1 END) AS overdue,
+        COUNT(CASE WHEN t.due_date = #{date} THEN 1 END) AS today,
+        COUNT(CASE WHEN t.due_date &gt; #{date} AND t.due_date &lt;= #{end} THEN 1 END) AS upcoming
+        FROM tasks t WHERE <include refid="unfinished"/>
+        <if test="assignee != null">AND t.assignee_id = #{assignee}</if>
+    </select>
+    <select id="dueTasks" resultType="com.kumitate.dto.DashboardData$TaskRow">
+        SELECT <include refid="taskColumns"/> FROM tasks t JOIN projects p ON p.id=t.project_id JOIN users u ON u.id=t.assignee_id
+        WHERE <include refid="unfinished"/>
+        <if test="assignee != null">AND t.assignee_id = #{assignee}</if>
+        <choose><when test="due == 'overdue'">AND t.due_date &lt; #{date}</when>
+        <when test="due == 'today'">AND t.due_date = #{date}</when>
+        <when test="due == 'upcoming'">AND t.due_date &gt; #{date} AND t.due_date &lt;= #{end}</when>
+        <otherwise>AND t.due_date &lt;= #{end}</otherwise></choose>
+        <include refid="taskOrder"/> LIMIT 5
+    </select>
+    <select id="countMine" resultType="long">SELECT COUNT(*) FROM tasks t WHERE <include refid="unfinished"/> AND t.assignee_id=#{userId}</select>
+    <select id="myTasks" resultType="com.kumitate.dto.DashboardData$TaskRow">
+        SELECT <include refid="taskColumns"/> FROM tasks t JOIN projects p ON p.id=t.project_id JOIN users u ON u.id=t.assignee_id
+        WHERE <include refid="unfinished"/> AND t.assignee_id=#{userId} <include refid="taskOrder"/> LIMIT 5
+    </select>
+    <select id="projectRows" resultType="com.kumitate.dto.DashboardData$ProjectRow">
+        SELECT p.id, p.name, u.id AS managerId, u.name AS managerName, p.due_date AS dueDate, p.status,
+        COALESCE(c.totalTasks,0) AS totalTasks, COALESCE(c.completedTasks,0) AS completedTasks
+        FROM (SELECT * FROM projects WHERE status IN ('NOT_STARTED','IN_PROGRESS') ORDER BY due_date,id LIMIT 5) p
+        JOIN users u ON u.id=p.manager_id
+        LEFT JOIN (SELECT project_id, COUNT(*) AS totalTasks, COUNT(CASE WHEN status='COMPLETED' THEN 1 END) AS completedTasks FROM tasks GROUP BY project_id) c ON c.project_id=p.id
+        ORDER BY p.due_date,p.id
+    </select>
+    <select id="userOptions" resultType="com.kumitate.dto.DashboardData$UserOption">SELECT id, name FROM users ORDER BY id</select>
+</mapper>

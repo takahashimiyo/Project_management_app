@@ -10,6 +10,31 @@
     <p class="breadcrumb">ダッシュボード</p>
     <div class="page-heading"><div><h1>ダッシュボード</h1><p class="subtitle">プロジェクトとタスクの状況をひと目で確認できます。</p></div>
       <time class="dashboard-date" th:datetime="${currentDate}" th:text="${#temporals.format(currentDate, 'yyyy年M月d日')}"></time></div>
+    <section class="card dashboard-section"><h2>重要情報</h2><dl class="dashboard-counts">
+      <div class="count-tile"><dt>進行中案件</dt><dd th:text="|${dashboard.projects.inProgress} 件|"></dd></div>
+      <div class="count-tile"><dt>未完了タスク</dt><dd th:text="|${dashboard.tasks.notStarted + dashboard.tasks.inProgress} 件|"></dd></div>
+      <div class="count-tile"><dt>本日納期</dt><dd th:text="|${dashboard.summaryDue.today} 件|"></dd></div>
+      <div class="count-tile"><dt>納期超過</dt><dd th:text="|${dashboard.summaryDue.overdue} 件|"></dd></div>
+    </dl></section>
+    <section class="card dashboard-section"><h2>納期が近いタスク</h2>
+      <form method="get" th:action="@{/dashboard}"><label>担当者 <select name="assignee">
+        <option value="all" th:selected="${dashboard.assignee == 'all'}">すべて</option>
+        <option value="me" th:selected="${dashboard.assignee == 'me'}" th:text="|自分（${displayName}）|"></option>
+        <option th:each="u : ${dashboard.users}" th:value="${u.id}" th:text="${u.name}" th:selected="${dashboard.assignee == u.id.toString()}"></option>
+      </select></label><input type="hidden" name="due" th:value="${dashboard.due}"><button type="submit">変更</button></form>
+      <nav aria-label="納期条件"><a th:href="@{/dashboard(due=all,assignee=${dashboard.assignee})}" th:text="|すべて ${dashboard.dueCounts.all}件|"></a>　
+      <a th:href="@{/dashboard(due=overdue,assignee=${dashboard.assignee})}" th:text="|超過 ${dashboard.dueCounts.overdue}件|"></a>　
+      <a th:href="@{/dashboard(due=today,assignee=${dashboard.assignee})}" th:text="|今日 ${dashboard.dueCounts.today}件|"></a>　
+      <a th:href="@{/dashboard(due=upcoming,assignee=${dashboard.assignee})}" th:text="|7日以内 ${dashboard.dueCounts.upcoming}件|"></a></nav>
+      <p th:if="${#lists.isEmpty(dashboard.dueTasks)}">該当するタスクはありません。</p>
+      <ul><li th:each="t : ${dashboard.dueTasks}"><a th:href="@{/tasks/{id}(id=${t.id})}" th:text="${t.name}"></a> / <span th:text="${t.projectName}"></span> / <span th:text="${t.assigneeName}"></span> / <span th:text="${t.dueDate}"></span> / <span th:text="${t.status == 'NOT_STARTED' ? '未着手' : '進行中'}"></span> / 優先度 <span th:text="${t.priorityLabel}"></span> <span th:if="${t.dueDate.isBefore(currentDate)}">納期超過</span><span th:if="${t.dueDate.equals(currentDate)}">本日納期</span></li></ul>
+    </section>
+    <section class="card dashboard-section"><h2 th:text="|自分の担当タスク ${dashboard.myCount}件|"></h2><p th:if="${#lists.isEmpty(dashboard.myTasks)}">該当するタスクはありません。</p>
+      <ul><li th:each="t : ${dashboard.myTasks}"><a th:href="@{/tasks/{id}(id=${t.id})}" th:text="${t.name}"></a> / <span th:text="${t.projectName}"></span> / <span th:text="${t.dueDate}"></span> / 優先度 <span th:text="${t.priorityLabel}"></span></li></ul>
+    </section>
+    <section class="card dashboard-section"><h2>プロジェクト別進捗</h2><p th:if="${#lists.isEmpty(dashboard.projectRows)}">該当するプロジェクトはありません。</p>
+      <ul><li th:each="p : ${dashboard.projectRows}"><a th:href="@{/projects/{id}(id=${p.id})}" th:text="${p.name}"></a> / <span th:text="${p.managerName}"></span> / <span th:text="${p.dueDate}"></span> / <span th:text="${p.status == 'NOT_STARTED' ? '未着手' : '進行中'}"></span> / <span th:text="|${p.progress}%（${p.completedTasks}/${p.totalTasks}件）|"></span> <span th:if="${p.noTasks}">タスク未登録</span> <span th:if="${p.dueDate.isBefore(currentDate)}">納期超過</span></li></ul>
+    </section>
     <section class="card dashboard-section" th:each="item : ${ {'projects', 'tasks'} }" th:with="counts=${item == 'projects' ? dashboard.projects : dashboard.tasks}">
       <h2 th:text="${item == 'projects' ? 'プロジェクト状況' : 'タスク状況'}"></h2>
       <p class="dashboard-caption" th:text="${item == 'projects' ? '現在のプロジェクトのステータス別件数' : '現在のタスクのステータス別件数'}"></p>

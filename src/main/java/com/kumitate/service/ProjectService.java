@@ -25,7 +25,8 @@ public class ProjectService {
     public User manager(Long id){return users.findById(id);}
     public List<Task> allTasks(){return tasks.findAll();}
     public List<Task> tasks(Long id){return tasks.findByProjectId(id);}
-    public static long progress(List<Task> tasks){return tasks.isEmpty() ? 0 : Math.round(100.0 * tasks.stream().filter(t -> "COMPLETED".equals(t.getStatus())).count() / tasks.size());}
+    public static long progress(long completed, long total){return total == 0 ? 0 : Math.round(100.0 * completed / total);}
+    public static long progress(List<Task> tasks){return progress(tasks.stream().filter(t -> "COMPLETED".equals(t.getStatus())).count(), tasks.size());}
     public static class RuleViolation extends RuntimeException {
         public RuleViolation(String message) { super(message); }
     }
