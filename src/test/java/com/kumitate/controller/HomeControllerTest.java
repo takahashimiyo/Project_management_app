@@ -152,6 +152,48 @@ class HomeControllerTest {
         assertEquals(java.util.List.of("id","name"),componentNames);
         assertFalse(result.getResponse().getContentAsString().contains("unused"));
     }
+    @Test void dashboardProgressAndZeroGraphsUseRealValues() throws Exception {
+        var date = java.time.LocalDate.of(2026, 12, 2);
+        var empty = new com.kumitate.dto.StatusCounts(0, 0, 0, 0);
+        var due = new com.kumitate.dto.DashboardData.DueCounts(0, 0, 0, 0);
+        var row = new com.kumitate.dto.DashboardData.ProjectRow(10L, "案件", 1L, "担当", date, "IN_PROGRESS", 4, 2);
+        when(dashboardService.getDashboard(1L, "all", "all")).thenReturn(new com.kumitate.dto.DashboardData(date, empty, empty, due, due, java.util.List.of(), 0, java.util.List.of(), java.util.List.of(row), java.util.List.of(), "all", "all"));
+        var html = mvc.perform(get("/dashboard").with(user(principal("USER"))))
+            .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("50%")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("2/4件")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("class=\"progress-separator\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("width: 0.0%"))).andReturn().getResponse().getContentAsString();
+        assertFalse(html.contains("NaN"));
+        assertFalse(html.contains("Infinity"));
+    }
+    @Test void dashboardRendersRelativeDuePriorityAndAccessibleMenu() throws Exception {
+        var date = java.time.LocalDate.of(2026, 12, 31);
+        var counts = new com.kumitate.dto.StatusCounts(0, 0, 0, 0);
+        var due = new com.kumitate.dto.DashboardData.DueCounts(1, 1, 0, 0);
+        var task = new com.kumitate.dto.DashboardData.TaskRow(4L, "仕事", 3L, "案件", 1L, "担当", date.minusDays(1), "IN_PROGRESS", "HIGH");
+        when(dashboardService.getDashboard(1L, "all", "all")).thenReturn(new com.kumitate.dto.DashboardData(date, counts, counts, due, due, java.util.List.of(task), 1, java.util.List.of(task), java.util.List.of(), java.util.List.of(), "all", "all"));
+        mvc.perform(get("/dashboard").with(user(principal("USER"))))
+            .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("2026/12/30")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("1日超過")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("priority-high")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-controls=\"main-navigation\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-expanded=\"false\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("ユーザー管理"))));
+    }
+    @Test void dashboardProjectStatusesAndStatusLinksAreRendered() throws Exception {
+        var date = java.time.LocalDate.of(2026, 12, 3);
+        var counts = new com.kumitate.dto.StatusCounts(2, 1, 1, 0);
+        var due = new com.kumitate.dto.DashboardData.DueCounts(0, 0, 0, 0);
+        var pending = new com.kumitate.dto.DashboardData.ProjectRow(10L, "未着手案件", 1L, "担当", date, "NOT_STARTED", 0, 0);
+        var active = new com.kumitate.dto.DashboardData.ProjectRow(11L, "進行案件", 1L, "担当", date, "IN_PROGRESS", 4, 2);
+        when(dashboardService.getDashboard(1L, "all", "all")).thenReturn(new com.kumitate.dto.DashboardData(date, counts, counts, due, due, java.util.List.of(), 0, java.util.List.of(), java.util.List.of(pending, active), java.util.List.of(), "all", "all"));
+        var html = mvc.perform(get("/dashboard").with(user(principal("USER"))))
+            .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("class=\"project-status\">未着手")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("class=\"project-status is-in-progress\">進行中")))
+            .andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("class=\"dashboard-link\"><a href=\"/projects\">一覧へ ›</a>"));
+        assertTrue(html.contains("class=\"dashboard-link\"><a href=\"/tasks\">一覧へ ›</a>"));
+    }
     @Test void loginNormalizesIdAndLogoutInvalidatesSession() throws Exception {
         String password = UUID.randomUUID().toString();
         User record = new User(); record.setId(1L); record.setUsername("member"); record.setName("<名前>"); record.setRole("ADMIN"); record.setPasswordHash(encoder.encode(password)); when(mapper.findById(1L)).thenReturn(record);

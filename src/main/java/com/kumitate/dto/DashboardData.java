@@ -7,6 +7,10 @@ import com.kumitate.service.ProjectService;
 public record DashboardData(LocalDate date, StatusCounts projects, StatusCounts tasks, DueCounts summaryDue,
         DueCounts dueCounts, List<TaskRow> dueTasks, long myCount, List<TaskRow> myTasks,
         List<ProjectRow> projectRows, List<UserOption> users, String due, String assignee) {
+    public String relativeDue(LocalDate dueDate) {
+        long days = java.time.temporal.ChronoUnit.DAYS.between(date, dueDate);
+        return days < 0 ? (-days) + "日超過" : days == 0 ? "本日納期" : "あと" + days + "日";
+    }
     public record DueCounts(long all, long overdue, long today, long upcoming) {}
     public record UserOption(Long id, String name) {}
     public record TaskRow(Long id, String name, Long projectId, String projectName, Long assigneeId,

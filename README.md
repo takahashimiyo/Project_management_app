@@ -4,7 +4,7 @@
 
 `/projects` と `/tasks` に状態絞り込みを追加。`completion=incomplete` または `status=NOT_STARTED/IN_PROGRESS/COMPLETED` を指定できます。タスク一覧は `assignee=me/ユーザーID`、`due=overdue/today/upcoming/through7` をANDで指定でき、納期指定時は未完了に限定します。ダッシュボードのサマリー・納期・本人・進捗・状態別件数から該当一覧へ移動できます。絞り込み操作にはJavaScriptが必要です。
 
-Docker Desktopを起動し `docker compose up -d --wait`、`./mvnw.cmd spring-boot:run` の後、`http://localhost:8080/dashboard` にログインします。本人のブラウザ確認は81/81項目、不具合0件で、正式完了承認9/9項目を受けました。最終 `clean verify` は分離DB90件全成功、開発DB90件中65件成功・25件スキップ、失敗・エラー0。既存DBのデータと構造を保持し、増加した採番値は戻していません。正式なUIはPhase 3で、実装は別途指示待ちです。詳しい検証結果と手順は [Phase 2実装結果](documents/dashboard_revision/Day13_Phase2_実装結果.md) を参照してください。
+Docker Desktopを起動し `docker compose up -d --wait`、`./mvnw.cmd spring-boot:run` の後、`http://localhost:8080/dashboard` にログインします。本人のブラウザ確認は81/81項目、不具合0件で、正式完了承認9/9項目を受けました。最終 `clean verify` は分離DB90件全成功、開発DB90件中65件成功・25件スキップ、失敗・エラー0。既存DBのデータと構造を保持し、増加した採番値は戻していません。正式UIのPhase 3はPC/SPと共通ナビを反映し、本人確認（初回91/92・修正後20/20・追加修正確認）と正式承認10/10を経て正式完了しました。最終の分離DB回帰は95件成功、前回の開発DBは69件成功・25件スキップです。Phase 4は未着手・別途指示待ちです。[Phase 3作業記録](documents/dashboard_revision/Day13_Phase3_実装結果.md)を参照してください。詳しい検証結果と手順は [Phase 2実装結果](documents/dashboard_revision/Day13_Phase2_実装結果.md) を参照してください。
 
 ## Day 13 ダッシュボード（Phase 1正式完了）
 

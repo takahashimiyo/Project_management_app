@@ -4,18 +4,20 @@
     <span class="logo-crop"><img th:src="@{/images/kumitate-logo.png}" alt=""></span><strong aria-hidden="true">umitate</strong>
   </a>
   <span class="brand-description">制作進行管理</span>
+  <button class="mobile-menu-toggle" type="button" aria-controls="main-navigation" aria-expanded="false" aria-label="メニューを開く" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <div class="header-account"><div class="account"><strong th:text="${displayName}"></strong><span th:text="${roleLabel}"></span></div>
     <form th:action="@{/logout}" method="post"><button class="logout" type="submit">ログアウト</button></form>
   </div>
 </header>
-<aside class="sidebar" th:fragment="navigation">
+<aside class="sidebar" id="main-navigation" th:fragment="navigation">
   <nav aria-label="メインナビゲーション">
     <p class="menu-label">MENU</p>
-    <a class="nav-item" th:classappend="${activeMenu == null or activeMenu == 'dashboard'} ? 'active'" th:attr="aria-current=${activeMenu == null or activeMenu == 'dashboard'} ? 'page' : null" th:href="@{/dashboard}"><span aria-hidden="true">▦</span> ダッシュボード</a>
-    <a class="nav-item" th:classappend="${activeMenu == 'projects'} ? 'active'" th:attr="aria-current=${activeMenu == 'projects'} ? 'page' : null" th:href="@{/projects}"><span aria-hidden="true">▣</span> プロジェクト管理</a>
-    <a class="nav-item" th:classappend="${activeMenu == 'tasks'} ? 'active'" th:attr="aria-current=${activeMenu == 'tasks'} ? 'page' : null" th:href="@{/tasks}"><span aria-hidden="true">☑</span> タスク管理</a>
-    <a class="nav-item" th:if="${isAdmin}" th:classappend="${activeMenu == 'users'} ? 'active'" th:attr="aria-current=${activeMenu == 'users'} ? 'page' : null" th:href="@{/users}"><span aria-hidden="true">♙</span> ユーザー管理</a>
+    <a class="nav-item" th:classappend="${activeMenu == null or activeMenu == 'dashboard'} ? 'active'" th:attr="aria-current=${activeMenu == null or activeMenu == 'dashboard'} ? 'page' : null" th:href="@{/dashboard}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> ダッシュボード</a>
+    <a class="nav-item" th:classappend="${activeMenu == 'projects'} ? 'active'" th:attr="aria-current=${activeMenu == 'projects'} ? 'page' : null" th:href="@{/projects}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="15" rx="1.5"/><path d="M8 6V3h8v3M3 11h18"/></svg> プロジェクト管理</a>
+    <a class="nav-item" th:classappend="${activeMenu == 'tasks'} ? 'active'" th:attr="aria-current=${activeMenu == 'tasks'} ? 'page' : null" th:href="@{/tasks}"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="2.5" width="18" height="19" rx="1.5"/><path d="m6 8 1.5 1.5L10 7m2 1h6M6 14l1.5 1.5L10 13m2 1h6M6 19h12"/></svg> タスク管理</a>
+    <a class="nav-item" th:if="${isAdmin}" th:classappend="${activeMenu == 'users'} ? 'active'" th:attr="aria-current=${activeMenu == 'users'} ? 'page' : null" th:href="@{/users}"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M16 4a3.5 3.5 0 0 1 0 7m2 2a6 6 0 0 1 4 5.7V21"/></svg> ユーザー管理</a>
   </nav>
   <div class="sidebar-note"><strong>制作の進捗を、ひとつに。</strong><p>案件とタスクを見える化して、チームの作業をスムーズに。</p></div>
+  <script th:src="@{/js/navigation.js}" defer></script>
 </aside>
 </body></html>
