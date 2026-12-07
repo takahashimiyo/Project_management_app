@@ -35,7 +35,7 @@ class ListFilterControllerTest {
         User u=new User(); u.setId(7L); u.setName("利用者"); u.setUsername("test"); u.setRole("USER"); u.setPasswordHash("secret-hash");
         principal=new KumitateUser(u); when(users.findById(7L)).thenReturn(u);
         when(tasks.users()).thenReturn(List.of(u)); when(tasks.filtered(any(),anyLong())).thenReturn(List.of());
-        when(projects.filtered(any())).thenReturn(List.of()); when(projects.managers()).thenReturn(List.of()); when(projects.allTasks()).thenReturn(List.of());
+        when(projects.filtered(any(),anyLong())).thenReturn(List.of()); when(projects.managers()).thenReturn(List.of()); when(projects.allTasks()).thenReturn(List.of());
         when(tasks.total()).thenReturn(9L); when(projects.total()).thenReturn(4L);
     }
     @Test void invalidConditionsNeverQueryResults() throws Exception {
@@ -47,7 +47,7 @@ class ListFilterControllerTest {
         mvc.perform(get("/tasks").with(user(principal)).param("due","today","overdue")).andExpect(status().isBadRequest());
         mvc.perform(get("/tasks").with(user(principal)).param("status","COMPLETED").param("due","today")).andExpect(status().isBadRequest());
         mvc.perform(get("/projects").with(user(principal)).param("completion","incomplete").param("status","IN_PROGRESS")).andExpect(status().isBadRequest());
-        verify(tasks,never()).filtered(any(),anyLong()); verify(projects,never()).filtered(any());
+        verify(tasks,never()).filtered(any(),anyLong()); verify(projects,never()).filtered(any(),anyLong());
         verify(tasks,never()).total(); verify(projects,never()).total();
     }
     @Test void zeroResultAndValidStateAreRendered() throws Exception {
@@ -69,6 +69,28 @@ class ListFilterControllerTest {
             .andExpect(status().isBadRequest()).andExpect(content().string(containsString("指定された担当者が見つかりません。")))
             .andExpect(content().string(containsString("href=\"/tasks\""))).andExpect(content().string(not(containsString("表示件数："))));
         verify(tasks,never()).total();
+    }
+    @Test void projectParametersValidateAndPreserveExistingStatusRules() throws Exception {
+        String[][] bad={{"client",""},{"client","　 "},{"client","bad\nname"},{"client","😀".repeat(101)},
+            {"manager",""},{"manager","0"},{"manager","-1"},{"manager","9223372036854775808"},{"manager","1 OR 1=1"}};
+        for (String[] pair:bad) mvc.perform(get("/projects").with(user(principal)).param(pair[0],pair[1]))
+            .andExpect(status().isBadRequest()).andExpect(content().string(containsString("絞り込み条件を確認")))
+            .andExpect(content().string(containsString("href=\"/projects\"")))
+            .andExpect(content().string(not(containsString("表示件数："))));
+        mvc.perform(get("/projects").with(user(principal)).param("client","x","x")).andExpect(status().isBadRequest());
+        mvc.perform(get("/projects").with(user(principal)).param("manager","me","me")).andExpect(status().isBadRequest());
+        mvc.perform(get("/projects").with(user(principal)).param("status","IN_PROGRESS","IN_PROGRESS")).andExpect(status().isBadRequest());
+        verify(projects,never()).filtered(any(),anyLong());
+        mvc.perform(get("/projects").with(user(principal)).param("client","😀".repeat(100)).param("manager","me").param("completion","incomplete").param("ignored","x"))
+            .andExpect(status().isOk());
+        verify(projects).filtered(argThat(f -> f.client().codePointCount(0,f.client().length()) == 100 && "me".equals(f.manager()) && "incomplete".equals(f.completion())),eq(7L));
+    }
+    @Test void projectNonexistentManagerReturnsErrorAndRetainsClear() throws Exception {
+        when(projects.filtered(any(),eq(7L))).thenThrow(new IllegalArgumentException("指定された担当者が見つかりません。担当者を選択し直してください。"));
+        mvc.perform(get("/projects").with(user(principal)).param("manager","999"))
+            .andExpect(status().isBadRequest()).andExpect(content().string(containsString("指定された担当者が見つかりません。")))
+            .andExpect(content().string(containsString("href=\"/projects\""))).andExpect(content().string(not(containsString("表示件数："))));
+        verify(projects,never()).total();
     }
     @Test void unauthenticatedCannotViewLists() throws Exception {
         mvc.perform(get("/projects")).andExpect(redirectedUrl("/login"));

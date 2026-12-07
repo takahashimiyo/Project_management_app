@@ -6,6 +6,23 @@
                COUNT(CASE WHEN status = 'IN_PROGRESS' THEN 1 END) AS inProgress,
                COUNT(CASE WHEN status = 'COMPLETED' THEN 1 END) AS completed FROM projects
     </select>
+    <select id="findWithConditions" resultType="com.kumitate.model.Project">
+        SELECT * FROM projects <where>
+        <if test="completion != null">AND status IN ('NOT_STARTED','IN_PROGRESS')</if>
+        <if test="status != null">AND status = #{status}</if>
+        <if test="client != null">AND client_name = #{client}</if>
+        <if test="managerId != null">AND manager_id = #{managerId}</if>
+        </where> ORDER BY due_date, id
+    </select>
+    <select id="findClientNames" resultType="string">
+        SELECT CONVERT(MIN(CAST(client_name AS BINARY)) USING utf8mb4) AS representative
+        FROM projects WHERE client_name IS NOT NULL AND client_name NOT REGEXP '^[[:space:]　]*$'
+        GROUP BY client_name ORDER BY representative COLLATE utf8mb4_0900_ai_ci, CAST(representative AS BINARY)
+    </select>
+    <select id="findClientRepresentative" resultType="string">
+        SELECT CONVERT(MIN(CAST(client_name AS BINARY)) USING utf8mb4)
+        FROM projects WHERE client_name = #{client} AND client_name NOT REGEXP '^[[:space:]　]*$'
+    </select>
     <select id="findAll" resultType="com.kumitate.model.Project">SELECT * FROM projects ORDER BY due_date, id</select>
     <select id="findFiltered" resultType="com.kumitate.model.Project">
         SELECT * FROM projects <where>

@@ -4,7 +4,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Set;
 
 /** Validated public list parameters; null means no condition. */
-public record ListFilter(String completion, String status, String assignee, String due) {
+public record ListFilter(String completion, String status, String assignee, String due, String client, String manager) {
+    public ListFilter(String completion, String status, String assignee, String due) {
+        this(completion, status, assignee, due, null, null);
+    }
     private static final Set<String> STATUSES = Set.of("NOT_STARTED", "IN_PROGRESS", "COMPLETED");
     private static final Set<String> DUES = Set.of("overdue", "today", "upcoming", "through7");
 
@@ -12,14 +15,29 @@ public record ListFilter(String completion, String status, String assignee, Stri
         String completion = single(request, "completion"), status = single(request, "status");
         String assignee = task ? single(request, "assignee") : null;
         String due = task ? single(request, "due") : null;
+        String client = task ? null : single(request, "client");
+        String manager = task ? null : single(request, "manager");
         if ((completion != null && !completion.equals("incomplete")) ||
             (status != null && !STATUSES.contains(status)) || (completion != null && status != null) ||
             (due != null && !DUES.contains(due)) || (due != null && "COMPLETED".equals(status)) ||
-            (assignee != null && !assignee.matches("me|[1-9][0-9]{0,18}"))) throw new IllegalArgumentException();
-        if (assignee != null && !assignee.equals("me")) {
-            try { Long.parseLong(assignee); } catch (NumberFormatException ex) { throw new IllegalArgumentException(); }
+            !validId(assignee) || !validId(manager) || (client != null && !validClient(client))) throw new IllegalArgumentException();
+        return new ListFilter(completion, status, assignee, due, client, manager);
+    }
+    private static boolean validId(String value) {
+        if (value == null || value.equals("me")) return true;
+        if (!value.matches("[1-9][0-9]{0,18}")) return false;
+        try { Long.parseLong(value); return true; } catch (NumberFormatException ex) { return false; }
+    }
+    public static boolean validClient(String value) {
+        if (value == null || value.codePointCount(0, value.length()) > 100) return false;
+        boolean nonSpace = false;
+        for (int i = 0; i < value.length();) {
+            int cp = value.codePointAt(i);
+            if (Character.isISOControl(cp) || Character.getType(cp) == Character.SURROGATE) return false;
+            if (!Character.isWhitespace(cp) && !Character.isSpaceChar(cp)) nonSpace = true;
+            i += Character.charCount(cp);
         }
-        return new ListFilter(completion, status, assignee, due);
+        return nonSpace;
     }
     private static String single(HttpServletRequest request, String name) {
         String[] values = request.getParameterValues(name);
@@ -28,7 +46,7 @@ public record ListFilter(String completion, String status, String assignee, Stri
         return values[0];
     }
     public String selection() { return completion != null ? "incomplete" : status == null ? "" : status; }
-    public boolean active() { return completion != null || status != null || assignee != null || due != null; }
+    public boolean active() { return completion != null || status != null || assignee != null || due != null || client != null || manager != null; }
     public static ListFilter safeSelections(HttpServletRequest request, boolean task) {
         String c = safe(request, "completion", Set.of("incomplete"));
         String s = safe(request, "status", STATUSES);
@@ -37,7 +55,11 @@ public record ListFilter(String completion, String status, String assignee, Stri
         if (d != null && "COMPLETED".equals(s)) s = null;
         String[] a = task ? request.getParameterValues("assignee") : null;
         String assignee = a != null && a.length == 1 && a[0].matches("me|[1-9][0-9]{0,18}") ? a[0] : null;
-        return new ListFilter(c, s, assignee, d);
+        String[] clients = task ? null : request.getParameterValues("client");
+        String client = clients != null && clients.length == 1 && validClient(clients[0]) ? clients[0] : null;
+        String[] managers = task ? null : request.getParameterValues("manager");
+        String manager = managers != null && managers.length == 1 && validId(managers[0]) && !managers[0].isEmpty() ? managers[0] : null;
+        return new ListFilter(c, s, assignee, d, client, manager);
     }
     private static String safe(HttpServletRequest request, String name, Set<String> allowed) {
         String[] values = request.getParameterValues(name);

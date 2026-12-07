@@ -136,6 +136,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #d7893b;outline-offset:3p
 .filter-fields{display:flex;gap:20px;flex:1;flex-wrap:wrap}
 .filter-fields label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:12px;flex:1;min-width:150px;max-width:233px}
 .filter-fields select,.dashboard-filter select{min-height:42px;width:100%;padding:8px 12px;background:#fff;border:1px solid #dce6e7;border-radius:8px;font:inherit;color:#233c44}
+.filter-fields select{min-width:0}.selected-filter-value{font-size:11px;font-weight:400;overflow-wrap:anywhere;white-space:pre-wrap}
 .filter-actions{display:flex;gap:10px}.filter-actions .button{min-height:42px;min-width:98px;text-align:center;color:#367d91;border-color:#367d91}.filter-actions .primary{color:#fff}
 .list-filter + .alert{margin-top:0}
 .mobile-cards{display:none}
