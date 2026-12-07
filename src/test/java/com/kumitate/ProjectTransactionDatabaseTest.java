@@ -23,7 +23,7 @@ class ProjectTransactionDatabaseTest {
 
     @Test void separateTransactionsObserveTaskChangesWithoutManualCacheClearing() throws Exception {
         try (var connection=dataSource.getConnection()) {
-            assertEquals("kumitate_day2_validation", connection.getCatalog());
+            assertEquals("kumitate_test", connection.getCatalog());
         }
         ProjectForm form=new ProjectForm();
         form.setName("トランザクション検証"); form.setManagerId(1L);

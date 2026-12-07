@@ -53,7 +53,7 @@ class Phase4UserJourneyDatabaseTest {
         assertTrue(before.equals(snapshot()), "business tables changed after a rejected request");
     }
     @Test void localHttpSessionCookieAndCacheHeaders() throws Exception {
-        assertEquals("kumitate_day2_validation", jdbc.queryForObject("SELECT DATABASE()", String.class));
+        assertEquals("kumitate_test", jdbc.queryForObject("SELECT DATABASE()", String.class));
         var client = java.net.http.HttpClient.newHttpClient();
         var response = client.send(java.net.http.HttpRequest.newBuilder(
             java.net.URI.create("http://127.0.0.1:" + port + "/login")).GET().build(),
@@ -68,7 +68,7 @@ class Phase4UserJourneyDatabaseTest {
 
     @Test void rejectTaskProjectReassignmentWithoutPersistedChanges() throws Exception {
         // No enclosing test transaction: each request commits or rolls back before the snapshots.
-        assertEquals("kumitate_day2_validation", jdbc.queryForObject("SELECT DATABASE()", String.class));
+        assertEquals("kumitate_test", jdbc.queryForObject("SELECT DATABASE()", String.class));
         String tag = UUID.randomUUID().toString().replace("-", "");
         String username = "p4r15_" + tag, projectA = "p4r15a_" + tag, projectB = "p4r15b_" + tag;
         String taskName = "p4r15task_" + tag, password = UUID.randomUUID().toString();
@@ -91,13 +91,13 @@ class Phase4UserJourneyDatabaseTest {
             long b = Long.parseLong(paths[1].substring(paths[1].lastIndexOf('/') + 1));
             assertNotEquals(a, b);
             String taskPath = mvc.perform(post("/tasks").session(session).with(csrf())
-                .param("projectId", Long.toString(a)).param("name", taskName).param("assigneeId", admin.getId().toString())
+                .param("priority","MEDIUM").param("projectId", Long.toString(a)).param("name", taskName).param("assigneeId", admin.getId().toString())
                 .param("startDate", start).param("dueDate", end).param("status", "IN_PROGRESS").param("description", "検証"))
                 .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
             assertNotNull(taskPath);
             long taskId = Long.parseLong(taskPath.substring(taskPath.lastIndexOf('/') + 1));
             mvc.perform(post(taskPath + "/update").session(session).with(csrf())
-                .param("projectId", Long.toString(a)).param("name", taskName).param("assigneeId", admin.getId().toString())
+                .param("priority","MEDIUM").param("projectId", Long.toString(a)).param("name", taskName).param("assigneeId", admin.getId().toString())
                 .param("startDate", start).param("dueDate", end).param("status", "IN_PROGRESS").param("description", "正常編集"))
                 .andExpect(redirectedUrl(taskPath));
             var before = snapshot();
@@ -105,7 +105,7 @@ class Phase4UserJourneyDatabaseTest {
             var countsBefore = jdbc.queryForList("SELECT project_id, status, COUNT(*) AS count FROM tasks WHERE project_id IN (?,?) GROUP BY project_id,status ORDER BY project_id,status", a, b);
             assertEquals(a, ((Number) taskBefore.get("project_id")).longValue());
             var result = mvc.perform(post(taskPath + "/update").session(session).with(csrf())
-                .param("projectId", Long.toString(b)).param("name", taskName).param("assigneeId", admin.getId().toString())
+                .param("priority","MEDIUM").param("projectId", Long.toString(b)).param("name", taskName).param("assigneeId", admin.getId().toString())
                 .param("startDate", start).param("dueDate", end).param("status", "IN_PROGRESS").param("description", "正常編集"))
                 .andExpect(status().isOk()).andExpect(view().name("tasks/form"))
                 .andExpect(content().string(containsString("プロジェクトは登録後に変更できません。")))
@@ -127,7 +127,7 @@ class Phase4UserJourneyDatabaseTest {
     }
 
     @Test void committedUserJourneyAndSessionRevocation() throws Exception {
-        assertEquals("kumitate_day2_validation", jdbc.queryForObject("SELECT DATABASE()", String.class));
+        assertEquals("kumitate_test", jdbc.queryForObject("SELECT DATABASE()", String.class));
         String tag = UUID.randomUUID().toString().replace("-", "");
         String adminName = "p4a_" + tag, staffName = "p4u_" + tag;
         String projectName = "p4project_" + tag, taskName = "p4task_" + tag;
@@ -152,7 +152,7 @@ class Phase4UserJourneyDatabaseTest {
                 .param("status", "IN_PROGRESS")).andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
             String projectId = project.substring(project.lastIndexOf('/') + 1);
             String task = mvc.perform(post("/tasks").session(adminSession).with(csrf()).param("name", taskName)
-                .param("projectId", projectId).param("assigneeId", Long.toString(staffId)).param("startDate", start)
+                .param("priority","MEDIUM").param("projectId", projectId).param("assigneeId", Long.toString(staffId)).param("startDate", start)
                 .param("dueDate", today.toString()).param("status", "NOT_STARTED"))
                 .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
             mvc.perform(get("/dashboard").session(oldSession)).andExpect(status().isOk())
@@ -173,10 +173,10 @@ class Phase4UserJourneyDatabaseTest {
             long taskId = Long.parseLong(task.substring(task.lastIndexOf('/') + 1));
             var taskBefore = jdbc.queryForMap("SELECT * FROM tasks WHERE id=?", taskId);
             String target = Long.toString(staffId);
-            rejectedWithoutChanges(mvc, post("/tasks").with(csrf()).param("projectId", projectId)
+            rejectedWithoutChanges(mvc, post("/tasks").with(csrf()).param("priority","MEDIUM").param("projectId", projectId)
                 .param("name", taskName).param("assigneeId", target).param("startDate", start)
                 .param("dueDate", end).param("status", "NOT_STARTED"), status().is3xxRedirection());
-            rejectedWithoutChanges(mvc, post(task + "/update").with(csrf()).param("projectId", projectId)
+            rejectedWithoutChanges(mvc, post(task + "/update").with(csrf()).param("priority","MEDIUM").param("projectId", projectId)
                 .param("name", "未認証更新").param("assigneeId", target).param("startDate", start)
                 .param("dueDate", end).param("status", "IN_PROGRESS"), status().is3xxRedirection());
             rejectedWithoutChanges(mvc, post(project + "/delete").session(oldSession).with(csrf()), status().isForbidden());
@@ -207,11 +207,11 @@ class Phase4UserJourneyDatabaseTest {
                 {"invalid", "9223372036854775807", target, start, end}
             }) {
                 rejectedWithoutChanges(mvc, post("/tasks").session(adminSession).with(csrf())
-                    .param("name", bad[0]).param("projectId", bad[1]).param("assigneeId", bad[2])
+                    .param("name", bad[0]).param("priority","MEDIUM").param("projectId", bad[1]).param("assigneeId", bad[2])
                     .param("startDate", bad[3]).param("dueDate", bad[4]).param("status", "NOT_STARTED"), model().hasErrors());
             }
             rejectedWithoutChanges(mvc, post(task + "/update").session(adminSession).with(csrf())
-                .param("name", taskName).param("projectId", projectId).param("assigneeId", target)
+                .param("name", taskName).param("priority","MEDIUM").param("projectId", projectId).param("assigneeId", target)
                 .param("startDate", today.minusDays(2).toString()).param("dueDate", end)
                 .param("status", "IN_PROGRESS"), model().hasErrors());
             rejectedWithoutChanges(mvc, post("/users/" + admin.getId() + "/delete").session(adminSession).with(csrf()),
@@ -230,16 +230,16 @@ class Phase4UserJourneyDatabaseTest {
             MockHttpSession newSession = login(mvc, staffName, newPassword);
             mvc.perform(get("/dashboard").session(newSession)).andExpect(status().isOk());
             mvc.perform(post(task + "/update").session(adminSession).with(csrf()).param("name", taskName)
-                .param("projectId", projectId).param("assigneeId", target).param("startDate", start)
+                .param("priority","MEDIUM").param("projectId", projectId).param("assigneeId", target).param("startDate", start)
                 .param("dueDate", today.toString()).param("status", "COMPLETED")).andExpect(redirectedUrl(task));
             mvc.perform(post(project + "/edit").session(adminSession).with(csrf()).param("name", projectName)
                 .param("managerId", target).param("startDate", start).param("dueDate", end)
                 .param("status", "COMPLETED")).andExpect(redirectedUrl(project));
             rejectedWithoutChanges(mvc, post(task + "/update").session(adminSession).with(csrf()).param("name", taskName)
-                .param("projectId", projectId).param("assigneeId", target).param("startDate", start)
+                .param("priority","MEDIUM").param("projectId", projectId).param("assigneeId", target).param("startDate", start)
                 .param("dueDate", today.toString()).param("status", "IN_PROGRESS"), model().hasErrors());
             rejectedWithoutChanges(mvc, post("/tasks").session(adminSession).with(csrf()).param("name", "禁止登録")
-                .param("projectId", projectId).param("assigneeId", target).param("startDate", start)
+                .param("priority","MEDIUM").param("projectId", projectId).param("assigneeId", target).param("startDate", start)
                 .param("dueDate", today.toString()).param("status", "NOT_STARTED"), model().hasErrors());
             rejectedWithoutChanges(mvc, post(task + "/delete").session(adminSession).with(csrf()), flash().attributeExists("error"));
             mvc.perform(post(project + "/edit").session(adminSession).with(csrf()).param("name", projectName)

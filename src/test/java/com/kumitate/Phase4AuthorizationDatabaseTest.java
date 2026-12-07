@@ -34,7 +34,7 @@ class Phase4AuthorizationDatabaseTest {
     }
 
     @Test void roleMatrixAndRejectedWritesKeepFixtureData() throws Exception {
-        assertEquals("kumitate_day2_validation", jdbc.queryForObject("SELECT DATABASE()", String.class));
+        assertEquals("kumitate_test", jdbc.queryForObject("SELECT DATABASE()", String.class));
         var admin = fixture("ADMIN"); var staff = fixture("USER");
         var a = user(new KumitateUser(admin)); var u = user(new KumitateUser(staff));
         var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
@@ -43,7 +43,7 @@ class Phase4AuthorizationDatabaseTest {
             .param("dueDate", "2027-12-31").param("status", "NOT_STARTED"))
             .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
         String projectId = project.substring(project.lastIndexOf('/') + 1);
-        String task = mvc.perform(post("/tasks").with(u).with(csrf()).param("projectId", projectId)
+        String task = mvc.perform(post("/tasks").with(u).with(csrf()).param("priority","MEDIUM").param("projectId", projectId)
             .param("name", "権限検証タスク").param("assigneeId", staff.getId().toString())
             .param("startDate", "2026-12-01").param("dueDate", "2026-12-31").param("status", "NOT_STARTED"))
             .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
@@ -73,7 +73,7 @@ class Phase4AuthorizationDatabaseTest {
         assertEquals("権限検証タスク", jdbc.queryForObject("SELECT name FROM tasks WHERE id=?", String.class,
             Long.valueOf(task.substring(task.lastIndexOf('/') + 1))));
         assertNotNull(users.findById(staff.getId()));
-        mvc.perform(post(task + "/update").with(u).with(csrf()).param("projectId", projectId)
+        mvc.perform(post(task + "/update").with(u).with(csrf()).param("priority","MEDIUM").param("projectId", projectId)
             .param("name", "一般ユーザー更新").param("assigneeId", staff.getId().toString())
             .param("startDate", "2026-12-01").param("dueDate", "2026-12-31").param("status", "IN_PROGRESS"))
             .andExpect(redirectedUrl(task));

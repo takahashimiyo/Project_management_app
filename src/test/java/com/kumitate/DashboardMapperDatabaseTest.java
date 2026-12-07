@@ -25,7 +25,7 @@ class DashboardMapperDatabaseTest {
     final LocalDate date=LocalDate.of(2099,12,31);
 
     @BeforeEach void setup() {
-        assertEquals("kumitate_day2_validation", jdbc.queryForObject("SELECT DATABASE()", String.class));
+        assertEquals("kumitate_test", jdbc.queryForObject("SELECT DATABASE()", String.class));
         jdbc.update("INSERT INTO users(username,name,password_hash,role) VALUES (?,?,?,?)", "dash-test", "同姓同名", "x", "USER");
         userId=jdbc.queryForObject("SELECT id FROM users WHERE username='dash-test'",Long.class);
         jdbc.update("INSERT INTO projects(name,manager_id,start_date,due_date,status) VALUES (?,?,?,?,?)", "dashboard test", userId, "2099-01-01", "2100-12-31", "IN_PROGRESS");

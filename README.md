@@ -1,6 +1,23 @@
 # Kumitate
 
-Day 13 Phase 4およびDay 13全体は2026-12-07に本人の正式承認12/12を経て正式完了しました。本人確認67/67、スクリーンショット17枚の保存、仕様差異と残課題方針が承認され、R-15の追加検証と分離DBの最終回帰100件が成功しました。Safari・実機および公開環境のセキュリティは未検証のまま正式延期しています。[総合検証結果](documents/dashboard_revision/Day13_Phase4_総合検証結果.md)に正式判定と限界を記録しています。Day 14以降は別途指示待ちです。
+## Day 14 タスク優先度（正式完了）
+
+タスクの登録・編集では優先度の高・中・低を必須で選択し、新規の初期値は中です。一覧・詳細・ダッシュボードにも表示し、高は色と文字で強調します。既存のNULLは中として表示し、個別編集時は選択した値を保存します。NULLの一括更新、優先度による絞り込み・任意ソート、案件詳細への追加は行っていません。
+
+本人は登録・編集・表示・ダッシュボード連動、レスポンシブ、既存機能を確認し問題なしと報告し、Day 14の正式完了を承認しました。最終版の開発DB回帰は102件中71成功・31スキップ、自動テスト専用DBでの最終全件回帰は102件成功・失敗／エラー／スキップ各0、BUILD SUCCESSでした。開発DBと既存分離DBのデータ・定義は前後で保全を確認し、以下の4種類のDB運用方針も本人が承認しました。詳細は [開発計画](DEVELOPMENT_PLAN.md) を参照してください。
+
+Day 14では旧仕様の優先度「任意」を「必須」に、既存NULLの個別保存時には選択値を保存する仕様へ変更しています。DBのNULL許可・既定値・CHECKを維持し、正式な仕様書・DB設計書への統合はDay 20に行います。
+
+### DBの使い分け
+
+- 開発DB `kumitate`：本人のブラウザ・UI確認と既存データの継続利用に使います。既存データの無断変更・削除・初期化はしません。回帰テストでは前後の保全を確認します。
+- 既存分離DB `kumitate_day2_validation`：既存の検証・本人確認データを保護し、必要に応じ読み取りに使います。無断で初期化・削除・更新しません。
+- 自動テスト専用DB `kumitate_test`：専用アカウントで自動・全件回帰、制約・異常系・境界値を検証します。通常のブラウザ確認には使いません。
+- デモ専用DB `kumitate_demo`（名称候補）：Day 21に他DBから独立して準備する方針です。詳細は発表準備時に決めます。今回は未作成です。
+
+ブラウザに想定していたデータが表示されない場合は、接続中のDBを確認してください。分離DBを指定したPowerShellの環境変数は、そのウィンドウ内で有効です。本人は通常の開発DBへ接続して再起動後、以前のデータの表示を確認しました。
+
+Day 13 Phase 4およびDay 13全体は2026-12-07に本人の正式承認12/12を経て正式完了しました。本人確認67/67、スクリーンショット17枚の保存、仕様差異と残課題方針が承認され、R-15の追加検証と分離DBの最終回帰100件が成功しました。Safari・実機および公開環境のセキュリティは未検証のまま正式延期しています。[総合検証結果](documents/dashboard_revision/Day13_Phase4_総合検証結果.md)に正式判定と限界を記録しています。
 
 前回時点の記録：分離DB99件成功時のソースと一致し、開発DBは97件構成で70件成功・27件スキップ、行・定義・索引の前後一致を確認しました。公開環境固有のセキュリティは未検証です。
 
@@ -32,7 +49,7 @@ Phase 1完了時の記録：基本実装、第1段階の設計、第2段階の�
 
 ダッシュボード上の優先度はHIGH=高、MEDIUM/NULL=中、LOW=低とし、納期・優先度・内部ID順に並べます。NULLのDB値は変更しません。一覧連携では納期の「すべて」を `due=through7`（未完了の超過〜7日後）で引き継ぎ、dueなしの全期間と区別する設計です。担当者・状態・納期のANDと一覧画面内のエラー表示はPhase 2で実装予定です。
 
-優先度の登録・編集、一覧・詳細への表示追加、優先度検索・絞り込み・任意ソート、入力UI・検証・権限は後続候補で、対応Dayは未定です。仕様書v1.2・DB設計書v1.1等の版番号とファイル名を維持し、改訂履歴に最終決定を記録しました。設計資料は利用者が確認・承認済みです。
+当時の記録：優先度の登録・編集と一覧・詳細表示は後続候補でした。その後Day 14で実装し、優先度検索・絞り込み・任意ソートは引き続き対象外です。仕様書v1.2・DB設計書v1.1等の版番号とファイル名を維持し、改訂履歴に最終決定を記録しました。設計資料は利用者が確認・承認済みです。
 
 正式な画面資料は `documents/dashboard_revision/` のPC/SPワイヤーフレーム（PNG・SVG）と承認済みデザインカンプv2（PNG・SVG）です。仕様書第09章、DB設計書第09章、デザインガイドライン、サイトマップも参照してください。旧 `wireframe/S02_dashboard.svg` と `Kumitate_design_comps_16screens_PNG/02_dashboard.png` は旧版として保持します。
 
@@ -228,32 +245,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/seed-dev.ps1
 
 既存DBのCHECK変更は `src/main/resources/migration/day2-case-sensitive-checks.sql` です。MySQLのDDLは暗黙にコミットされるため、実行前に全対象値と既存定義を調べ、バックアップを取ってください。新規DBには `schema.sql` を使用します。
 
-### 分離したDBでの検証
+### 自動テスト専用DB
 
-検証専用の `kumitate_day2_validation` をMySQLに別途作成し、アプリ用DBユーザーにそのDBへの権限を付与したうえで、次を実行しました。既存の `.env` は変更しません。`-Validation` はこの固定された検証DBのみを選択します。新規環境で検証DBがない場合は、DB管理者が既存DBと名前が重複しないことを確認して作成・権限付与してください。既存DBを削除・初期化する操作は不要です。
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-schema.ps1 -Validation
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/seed-dev.ps1 -Validation
-$env:MYSQL_DATABASE = 'kumitate_day2_validation'
-$env:KUMITATE_CONSTRAINT_TEST = 'true'
-.\mvnw.cmd verify
-Remove-Item Env:MYSQL_DATABASE, Env:KUMITATE_CONSTRAINT_TEST
-```
-
-検証テストは接続先のDB名を確認し、変更をロールバックします。初期データを前提とするため、投入済みDBへの `seed-dev.ps1` 再実行は拒否されます。検証DBは作業後も残しており、削除・再作成は自動で行いません。
-
-3 DBのスキーマ比較も実行する場合は、既存の `kumitate`、`kumitate_day2_validation`、`kumitate_day2_fresh_validation` に対する参照権限が必要です。投入済みの分離DBを接続先に指定し、次を実行します。`SHOW CREATE TABLE` で3テーブルの定義を比較し、AUTO_INCREMENTの現在値は比較から除外します。
+全件回帰は `kumitate_test` で行います。MySQLコンテナとMaven依存が必要です。初回準備は、既存DB・テストアカウントとの名前重複がなく、既存3 DB（`kumitate`、`kumitate_day2_validation`、`kumitate_day2_fresh_validation`）の各3表がある環境で次を実行します。MySQL管理者の権限を使って新しいDBと専用アカウントを作ります。既に存在するDBや認証情報は上書きしません。
 
 ```powershell
-$env:MYSQL_DATABASE = 'kumitate_day2_validation'
-$env:KUMITATE_DB_TEST = 'true'
-$env:KUMITATE_CONSTRAINT_TEST = 'true'
-$env:KUMITATE_COMPARE_SCHEMAS = 'true'
-$env:KUMITATE_ISOLATED_CACHE_TEST = 'true'
-.\mvnw.cmd clean verify
-Remove-Item Env:MYSQL_DATABASE, Env:KUMITATE_DB_TEST, Env:KUMITATE_CONSTRAINT_TEST, Env:KUMITATE_COMPARE_SCHEMAS, Env:KUMITATE_ISOLATED_CACHE_TEST
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-test-db.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-dedicated-db.ps1
 ```
+
+実行スクリプトはローカルMySQLコンテナのポート、専用ユーザーと接続DBを確認してから接続設定・検証フラグを一時設定し、`clean verify` とSurefireの102件以上・失敗／エラー／スキップ0を確認します。テスト専用ユーザーは `kumitate_test` にのみ変更権限を持ち、既存3 DBの各表については定義比較に必要な `id` 列のSELECTとSHOW VIEWだけを持ちます。4 DBの`SHOW CREATE TABLE`を比較し、採番値は除外します。
+
+接続情報 `.env.test-db` とテスト用ユーザーの認証情報 `.env.test-credentials` はGit管理対象外です。内容を表示・共有せず、既存ファイルを上書きしないでください。開発用の認証情報とは別に生成します。初回作成が中断した場合、状態を確認してから空の専用DBに限り `create-test-db.ps1 -ResumeEmpty` で再開できます。自動的に既存DBを再利用・初期化することはありません。
+
+専用DBのテストデータを明示的に初期状態に戻す場合のみ `scripts/reset-test-db.ps1 -ConfirmReset` を使います。スキーマも再作成する場合は `-RecreateSchema` を追加します。いずれも固定された `kumitate_test` と専用アカウントを検証してから実行し、他DBは対象にしません。以前使っていた `-Validation` による既存分離DBの準備・全回帰手順は過去の運用であり、保護対象DBには実行しません。
 
 権限・案件とタスクの状態・優先順位は、CHECK内のバイナリ比較により大文字の正式値のみ許可します。DB全体の照合順序は変更しません。ログインIDは大文字・小文字を区別せず、認証時に前後空白を除去して小文字に正規化します。パスワードは大文字・小文字を区別します。
 

@@ -118,6 +118,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #d7893b;outline-offset:3p
 .section-icon{display:inline-block;width:22px;height:22px;margin-right:8px;vertical-align:middle;fill:none;stroke:#367d91;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:701px){.sidebar{width:222px}}
 .dashboard-rows .priority-high,.dashboard-rows .overdue-text{color:#b94e48;font-weight:700}
+.task-priority { color:#60777d; }
+.task-priority.priority-high { color:#b94e48; font-weight:700; }
 .dashboard-rows .warning-text{color:#94691f;font-weight:700}
 .dashboard .summary-card.warning > span{color:#94691f}
 .dashboard .summary-card.overdue > span{color:#b94e48}

@@ -22,7 +22,7 @@ class DatabaseConstraintsTest {
     interface CheckedAction { void run(Connection c) throws Exception; }
     void isolated(CheckedAction action) throws Exception {
         try (Connection c = dataSource.getConnection()) {
-            assertTrue(java.util.Set.of("kumitate_day2_validation", "kumitate_day2_fresh_validation").contains(c.getCatalog()));
+            assertEquals("kumitate_test", c.getCatalog());
             c.setAutoCommit(false);
             try { action.run(c); } finally { c.rollback(); }
         }
@@ -149,16 +149,16 @@ class DatabaseConstraintsTest {
         assertEquals("2026-11-23", value(c, "SELECT start_date FROM projects WHERE id=1"));
         assertEquals("2026-11-24 17:00:00", value(c, "SELECT completed_at FROM tasks WHERE id=1"));
         Properties passwords = new Properties();
-        String file = c.getCatalog().equals("kumitate_day2_fresh_validation") ? ".env.day2-fresh-credentials" : ".env.dev-credentials";
+        String file = ".env.test-credentials";
         try (var reader = Files.newBufferedReader(Path.of(file))) { passwords.load(reader); }
         var encoder = new BCryptPasswordEncoder();
         for (String username : new String[]{"admin","staff01","staff02"}) {
             assertTrue(encoder.matches(passwords.getProperty(username), value(c, "SELECT password_hash FROM users WHERE username='" + username + "'")));
             assertFalse(encoder.matches(passwords.getProperty(username) + "x", value(c, "SELECT password_hash FROM users WHERE username='" + username + "'")));
         }
-        if (Files.exists(Path.of(".env.dev-credentials.previous")) && c.getCatalog().equals("kumitate_day2_validation")) {
+        if (Files.exists(Path.of(".env.test-credentials.previous"))) {
             Properties old = new Properties();
-            try (var reader = Files.newBufferedReader(Path.of(".env.dev-credentials.previous"))) { old.load(reader); }
+            try (var reader = Files.newBufferedReader(Path.of(".env.test-credentials.previous"))) { old.load(reader); }
             for (String username : new String[]{"admin","staff01","staff02"})
                 assertFalse(encoder.matches(old.getProperty(username), value(c, "SELECT password_hash FROM users WHERE username='" + username + "'")));
         }
@@ -168,8 +168,8 @@ class DatabaseConstraintsTest {
     @EnabledIfEnvironmentVariable(named = "KUMITATE_COMPARE_SCHEMAS", matches = "true")
     void freshAndExistingSchemasMatch() throws Exception { isolated(c -> {
         for (String table : new String[]{"users", "projects", "tasks"}) {
-            String[] definitions = new String[3];
-            String[] databases = {"kumitate", "kumitate_day2_validation", "kumitate_day2_fresh_validation"};
+            String[] definitions = new String[4];
+            String[] databases = {"kumitate", "kumitate_day2_validation", "kumitate_day2_fresh_validation", "kumitate_test"};
             for (int i = 0; i < databases.length; i++) {
                 try (var statement = c.createStatement(); var result = statement.executeQuery("SHOW CREATE TABLE " + databases[i] + "." + table)) {
                     assertTrue(result.next());
@@ -178,6 +178,7 @@ class DatabaseConstraintsTest {
             }
             assertEquals(definitions[0], definitions[1], table);
             assertEquals(definitions[0], definitions[2], table);
+            assertEquals(definitions[0], definitions[3], table);
         }
     }); }
 }

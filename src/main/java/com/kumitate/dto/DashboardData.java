@@ -15,7 +15,7 @@ public record DashboardData(LocalDate date, StatusCounts projects, StatusCounts 
     public record UserOption(Long id, String name) {}
     public record TaskRow(Long id, String name, Long projectId, String projectName, Long assigneeId,
             String assigneeName, LocalDate dueDate, String status, String priority) {
-        public String getPriorityLabel() { return "HIGH".equals(priority) ? "高" : "LOW".equals(priority) ? "低" : "中"; }
+        public String getPriorityLabel() { return com.kumitate.model.Task.priorityLabel(priority); }
     }
     public record ProjectRow(Long id, String name, Long managerId, String managerName, LocalDate dueDate,
             String status, long totalTasks, long completedTasks) {

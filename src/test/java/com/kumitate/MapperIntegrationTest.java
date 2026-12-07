@@ -82,7 +82,11 @@ class MapperIntegrationTest {
         assertTrue(tasks.findByProjectId(1L).stream().map(t -> t.getId()).toList().containsAll(java.util.List.of(1L, 2L, 3L, 4L)));
         assertTrue(tasks.findByProjectId(2L).stream().anyMatch(t -> t.getId().equals(5L)));
         Properties passwords = new Properties();
-        try (var reader = Files.newBufferedReader(Path.of(".env.dev-credentials"))) { passwords.load(reader); }
+        String credentialFile;
+        try (var connection = dataSource.getConnection()) {
+            credentialFile = "kumitate_test".equals(connection.getCatalog()) ? ".env.test-credentials" : ".env.dev-credentials";
+        }
+        try (var reader = Files.newBufferedReader(Path.of(credentialFile))) { passwords.load(reader); }
         var encoder = new BCryptPasswordEncoder();
         for (String username : new String[]{"admin", "staff01", "staff02"}) {
             String password = passwords.getProperty(username);
@@ -98,9 +102,11 @@ class MapperIntegrationTest {
             String changedCase = password.substring(0, letter) + changed + password.substring(letter + 1);
             assertFalse(encoder.matches(changedCase, hash));
         }
-        if (Files.exists(Path.of(".env.dev-credentials.previous"))) {
+        String previousCredentialFile = credentialFile.equals(".env.test-credentials")
+            ? ".env.test-credentials.previous" : ".env.dev-credentials.previous";
+        if (Files.exists(Path.of(previousCredentialFile))) {
             Properties old = new Properties();
-            try (var reader = Files.newBufferedReader(Path.of(".env.dev-credentials.previous"))) { old.load(reader); }
+            try (var reader = Files.newBufferedReader(Path.of(previousCredentialFile))) { old.load(reader); }
             for (String username : new String[]{"admin", "staff01", "staff02"}) {
                 assertFalse(encoder.matches(old.getProperty(username), users.findByUsername(username).getPasswordHash()));
             }

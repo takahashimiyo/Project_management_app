@@ -25,7 +25,7 @@ class ListFilterDatabaseTest {
     long user, other, project;
     final LocalDate date=LocalDate.of(2099,12,31);
     @BeforeEach void setup() {
-        assertEquals("kumitate_day2_validation",jdbc.queryForObject("SELECT DATABASE()",String.class));
+        assertEquals("kumitate_test",jdbc.queryForObject("SELECT DATABASE()",String.class));
         jdbc.update("INSERT INTO users(username,name,password_hash,role) VALUES ('p2-a','同姓同名','x','USER'),('p2-b','同姓同名','x','USER')");
         user=jdbc.queryForObject("SELECT id FROM users WHERE username='p2-a'",Long.class);
         other=jdbc.queryForObject("SELECT id FROM users WHERE username='p2-b'",Long.class);

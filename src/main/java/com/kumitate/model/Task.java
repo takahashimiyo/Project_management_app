@@ -35,6 +35,8 @@ public class Task {
     private String priority;
     public String getPriority() { return priority; }
     public void setPriority(String value) { this.priority = value; }
+    public String getPriorityLabel() { return priorityLabel(priority); }
+    public static String priorityLabel(String value) { return "HIGH".equals(value) ? "高" : "LOW".equals(value) ? "低" : "中"; }
 
     private String description;
     public String getDescription() { return description; }

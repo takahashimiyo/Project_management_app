@@ -44,7 +44,7 @@ class Phase4WorkflowDatabaseTest {
             .andReturn().getModelAndView().getModel().get("dashboard");
     }
     @Test void projectTaskProgressAndDashboardRemainConsistentAcrossWorkflow() throws Exception {
-        assertEquals("kumitate_day2_validation", jdbc.queryForObject("SELECT DATABASE()", String.class));
+        assertEquals("kumitate_test", jdbc.queryForObject("SELECT DATABASE()", String.class));
         var admin=fixture("Phase4管理者", "ADMIN"); var a=fixture("Phase4担当甲", "USER"); var b=fixture("Phase4担当乙", "USER");
         var auth=user(new KumitateUser(admin)); var mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         var before=dashboard(mvc,auth);
@@ -58,7 +58,7 @@ class Phase4WorkflowDatabaseTest {
         assertEquals(before.projects().inProgress(),dashboard(mvc,auth).projects().inProgress());
         String[] taskPaths=new String[4]; String[] states={"COMPLETED","IN_PROGRESS","NOT_STARTED","NOT_STARTED"};
         for(int i=0;i<4;i++) {
-            taskPaths[i]=mvc.perform(post("/tasks").with(auth).with(csrf()).param("projectId",projectId)
+            taskPaths[i]=mvc.perform(post("/tasks").with(auth).with(csrf()).param("priority","MEDIUM").param("projectId",projectId)
                 .param("name","【Phase4検証】タスク"+i).param("assigneeId",(i<2?a:b).getId().toString())
                 .param("startDate",start).param("dueDate",today.plusDays(i).toString()).param("status",states[i]))
                 .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
@@ -82,7 +82,7 @@ class Phase4WorkflowDatabaseTest {
         mvc.perform(get(project).with(auth)).andExpect(content().string(containsString("進捗率 25%")));
         mvc.perform(get("/projects").with(auth).param("status","IN_PROGRESS"))
             .andExpect(content().string(containsString("【Phase4検証】案件")));
-        mvc.perform(post(taskPaths[1]+"/update").with(auth).with(csrf()).param("projectId",projectId)
+        mvc.perform(post(taskPaths[1]+"/update").with(auth).with(csrf()).param("priority","MEDIUM").param("projectId",projectId)
             .param("name","【Phase4検証】タスク1").param("assigneeId",b.getId().toString()).param("startDate",start)
             .param("dueDate",today.plusDays(1).toString()).param("status","COMPLETED")).andExpect(redirectedUrl(taskPaths[1]));
         mvc.perform(get(project).with(auth)).andExpect(content().string(containsString("進捗率 50%")));
@@ -96,13 +96,13 @@ class Phase4WorkflowDatabaseTest {
         String oldAssigneeList=mvc.perform(get("/tasks").with(auth).param("assignee",a.getId().toString()))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertFalse(oldAssigneeList.contains("【Phase4検証】タスク1"));
-        mvc.perform(post(taskPaths[0]+"/update").with(auth).with(csrf()).param("projectId",projectId)
+        mvc.perform(post(taskPaths[0]+"/update").with(auth).with(csrf()).param("priority","MEDIUM").param("projectId",projectId)
             .param("name","【Phase4検証】タスク0").param("assigneeId",a.getId().toString()).param("startDate",start)
             .param("dueDate",today.toString()).param("status","IN_PROGRESS")).andExpect(redirectedUrl(taskPaths[0]));
         assertNull(jdbc.queryForObject("SELECT completed_at FROM tasks WHERE id=?", java.sql.Timestamp.class, first));
         mvc.perform(get(project).with(auth)).andExpect(content().string(containsString("進捗率 25%")));
         for (int i : new int[]{0,2,3}) {
-            mvc.perform(post(taskPaths[i]+"/update").with(auth).with(csrf()).param("projectId",projectId)
+            mvc.perform(post(taskPaths[i]+"/update").with(auth).with(csrf()).param("priority","MEDIUM").param("projectId",projectId)
                 .param("name","【Phase4検証】タスク"+i).param("assigneeId",(i==0?a:b).getId().toString())
                 .param("startDate",start).param("dueDate",today.plusDays(i).toString()).param("status","COMPLETED"))
                 .andExpect(redirectedUrl(taskPaths[i]));
