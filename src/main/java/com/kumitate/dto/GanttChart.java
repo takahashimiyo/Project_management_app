@@ -12,6 +12,11 @@ public record GanttChart(LocalDate start, LocalDate end,
                          List<LocalDate> days, List<Month> months, List<Row> rows, Long todayOffset) {
     public record Month(LocalDate first, long length) {}
     public record Row(Task task, long offset, long length) {}
+    public GanttChart withAssignee(Long assigneeId) {
+        if (assigneeId == null) return this;
+        return new GanttChart(start, end, days, months,
+                rows.stream().filter(row -> assigneeId.equals(row.task().getAssigneeId())).toList(), todayOffset);
+    }
     public static GanttChart create(Project project, List<Task> tasks, LocalDate today) {
         if (project.getStartDate() == null || project.getDueDate() == null || project.getDueDate().isBefore(project.getStartDate()) ||
             tasks.stream().anyMatch(t -> t.getStartDate() == null || t.getDueDate() == null || t.getStartDate().isBefore(project.getStartDate()) || t.getDueDate().isAfter(project.getDueDate()) || t.getDueDate().isBefore(t.getStartDate()) || !List.of("NOT_STARTED", "IN_PROGRESS", "COMPLETED").contains(t.getStatus())))

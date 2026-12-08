@@ -27,4 +27,17 @@ class GanttChartTest {
         assertEquals(4, c.days().size()); assertEquals(2, c.months().get(0).length());
         assertEquals(2, c.months().get(1).length()); assertEquals(4, c.rows().get(0).length());
     }
+    @Test void filterKeepsFullAxisOffsetsAndValidatesAllTasks() {
+        Project p = new Project(); p.setStartDate(date("2026-12-30")); p.setDueDate(date("2027-01-03"));
+        Task a=task("2026-12-31","2027-01-01"); a.setAssigneeId(1L);
+        Task b=task("2027-01-02","2027-01-03"); b.setAssigneeId(2L);
+        var full=GanttChart.create(p,List.of(a,b),date("2027-01-01"));
+        var selected=full.withAssignee(2L);
+        assertEquals(full.days(),selected.days()); assertEquals(full.months(),selected.months());
+        assertEquals(full.todayOffset(),selected.todayOffset()); assertEquals(1,selected.rows().size());
+        assertEquals(3,selected.rows().get(0).offset()); assertEquals(2,selected.rows().get(0).length());
+        assertTrue(full.withAssignee(99L).rows().isEmpty());
+        b.setDueDate(date("2027-01-04"));
+        assertThrows(IllegalStateException.class,()->GanttChart.create(p,List.of(a,b),date("2027-01-01")));
+    }
 }

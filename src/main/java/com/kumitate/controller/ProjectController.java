@@ -49,20 +49,49 @@ public class ProjectController {
         model.addAttribute("clients",service.clientOptions(filter.client()));
         return "projects/list";
     }
-    @GetMapping("/{id}") public String detail(@PathVariable Long id, @RequestParam(defaultValue="detail") String tab, Model model){if(id<=0 || !Set.of("detail","gantt").contains(tab)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST); if("gantt".equals(tab)) return schedule(id,model); Project p=service.get(id);var tasks=service.tasks(id);model.addAttribute("record",p);model.addAttribute("manager",service.manager(p.getManagerId()));model.addAttribute("managers",service.managers());model.addAttribute("tasks",tasks);model.addAttribute("progress",ProjectService.progress(tasks));model.addAttribute("counts",tasks.stream().collect(Collectors.groupingBy(t -> t.getStatus(),Collectors.counting())));return "projects/detail";}
-    @GetMapping("/{id}/schedule") public String schedule(@PathVariable Long id, Model model) {
+    @GetMapping("/{id}") @org.springframework.transaction.annotation.Transactional(readOnly=true)
+    public String detail(@PathVariable Long id, @RequestParam(defaultValue="detail") String tab, jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response, Model model){
+        if(id<=0 || !Set.of("detail","gantt").contains(tab)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if("gantt".equals(tab)) return schedule(id,request,response,model);
+        Project p=service.get(id);
+        Long assignee;
+        try { assignee=assignee(request); } catch (IllegalArgumentException ex) { return ganttError(p,response,model); }
+        var tasks=service.tasks(id);model.addAttribute("filterAssignee",assignee);model.addAttribute("record",p);model.addAttribute("manager",service.manager(p.getManagerId()));model.addAttribute("managers",service.managers());model.addAttribute("tasks",tasks);model.addAttribute("progress",ProjectService.progress(tasks));model.addAttribute("counts",tasks.stream().collect(Collectors.groupingBy(t -> t.getStatus(),Collectors.counting())));return "projects/detail";
+    }
+    @GetMapping("/{id}/schedule") @org.springframework.transaction.annotation.Transactional(readOnly=true)
+    public String schedule(@PathVariable Long id, jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response, Model model) {
         if(id <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         Project project = service.get(id);
+        Long assignee;
+        try { assignee=assignee(request); } catch (IllegalArgumentException ex) { return ganttError(project,response,model); }
         var tasks = service.tasks(id);
+        var users = service.managers();
+        var ids = tasks.stream().map(t -> t.getAssigneeId()).collect(Collectors.toSet());
         model.addAttribute("record", project);
-        model.addAttribute("managers", service.managers());
+        model.addAttribute("managers", users.stream().map(u -> new com.kumitate.dto.DashboardData.UserOption(u.getId(),u.getName())).toList());
+        model.addAttribute("assigneeOptions", ProjectService.managerOptions(users).stream().filter(u -> ids.contains(u.id())).toList());
+        model.addAttribute("filterAssignee",assignee);
+        model.addAttribute("outsideAssignee",assignee != null && !ids.contains(assignee));
+        model.addAttribute("totalTasks",tasks.size());
         model.addAttribute("progress", ProjectService.progress(tasks));
         model.addAttribute("counts", tasks.stream().collect(Collectors.groupingBy(t -> t.getStatus(), Collectors.counting())));
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Tokyo"));
         model.addAttribute("today", today);
         model.addAttribute("holidays", JapaneseHolidays.dates());
-        model.addAttribute("chart", GanttChart.create(project, tasks, today));
+        model.addAttribute("chart", GanttChart.create(project, tasks, today).withAssignee(assignee));
         return "projects/schedule";
+    }
+    private Long assignee(jakarta.servlet.http.HttpServletRequest request) {
+        String[] values=request.getParameterValues("assigneeId");
+        if(values==null) return null;
+        if(values.length!=1 || !values[0].matches("[1-9][0-9]{0,18}")) throw new IllegalArgumentException();
+        Long id;
+        try { id=Long.valueOf(values[0]); } catch(NumberFormatException ex) { throw new IllegalArgumentException(); }
+        if(service.manager(id)==null) throw new IllegalArgumentException();
+        return id;
+    }
+    private String ganttError(Project project, jakarta.servlet.http.HttpServletResponse response, Model model) {
+        response.setStatus(400); model.addAttribute("record",project); return "projects/gantt-error";
     }
     @GetMapping("/new") public String form(Model model){ProjectForm form=new ProjectForm();form.setStatus("NOT_STARTED");model.addAttribute("projectForm",form);model.addAttribute("managers",service.managers());return "projects/form";}
     @PostMapping public String create(@Valid @ModelAttribute ProjectForm form, BindingResult errors, @AuthenticationPrincipal KumitateUser actor, Model model, RedirectAttributes flash){
