@@ -38,6 +38,7 @@ public class ProjectController {
         try {
             filter=com.kumitate.dto.ListFilter.from(request,false);
             model.addAttribute("projects",service.filtered(filter, actor.getId()));
+            model.addAttribute("exportUrl",filter.exportUrl(request.getContextPath(),false));
             model.addAttribute("total",service.total());
             model.addAttribute("progress",service.allTasks().stream().collect(Collectors.groupingBy(t -> t.getProjectId(), Collectors.collectingAndThen(Collectors.toList(),ProjectService::progress))));
         }
@@ -48,6 +49,18 @@ public class ProjectController {
         model.addAttribute("filter",filter);
         model.addAttribute("clients",service.clientOptions(filter.client()));
         return "projects/list";
+    }
+    @GetMapping("/export") @org.springframework.transaction.annotation.Transactional(readOnly=true)
+    public org.springframework.http.ResponseEntity<byte[]> export(jakarta.servlet.http.HttpServletRequest request, @AuthenticationPrincipal KumitateUser actor) {
+        try {
+            var filter = com.kumitate.dto.ListFilter.from(request, false);
+            var rows = com.kumitate.service.ExportData.projects(service, filter, actor.getId());
+            return com.kumitate.service.CsvExport.response("projects", com.kumitate.service.CsvExport.projects(rows));
+        } catch (IllegalArgumentException ex) {
+            return com.kumitate.service.CsvExport.error(true, request.getContextPath(), "projects");
+        } catch (org.springframework.dao.DataAccessException | IllegalStateException ex) {
+            return com.kumitate.service.CsvExport.error(false, request.getContextPath(), "projects");
+        }
     }
     @GetMapping("/{id}") @org.springframework.transaction.annotation.Transactional(readOnly=true)
     public String detail(@PathVariable Long id, @RequestParam(defaultValue="detail") String tab, jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response, Model model){

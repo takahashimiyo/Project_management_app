@@ -25,6 +25,7 @@ public class TaskController {
         try {
             filter=com.kumitate.dto.ListFilter.from(request,true);
             var tasks=service.filtered(filter,actor.getId());
+            model.addAttribute("exportUrl",filter.exportUrl(request.getContextPath(),true));
             model.addAttribute("filter",filter); model.addAttribute("tasks",tasks); model.addAttribute("total",service.total());
             model.addAttribute("projects",service.projects());
         } catch (IllegalArgumentException ex) {
@@ -32,6 +33,18 @@ public class TaskController {
             model.addAttribute("filterError",ex.getMessage() == null ? "絞り込み条件を確認してください。" : ex.getMessage());
         }
         return "tasks/list";
+    }
+    @GetMapping("/export") @org.springframework.transaction.annotation.Transactional(readOnly=true)
+    public org.springframework.http.ResponseEntity<byte[]> export(jakarta.servlet.http.HttpServletRequest request, @AuthenticationPrincipal KumitateUser actor) {
+        try {
+            var filter = com.kumitate.dto.ListFilter.from(request, true);
+            var rows = com.kumitate.service.ExportData.tasks(service, filter, actor.getId());
+            return com.kumitate.service.CsvExport.response("tasks", com.kumitate.service.CsvExport.tasks(rows));
+        } catch (IllegalArgumentException ex) {
+            return com.kumitate.service.CsvExport.error(true, request.getContextPath(), "tasks");
+        } catch (org.springframework.dao.DataAccessException | IllegalStateException ex) {
+            return com.kumitate.service.CsvExport.error(false, request.getContextPath(), "tasks");
+        }
     }
     @GetMapping("/{id}") public String detail(@PathVariable Long id, Model model){var t=service.get(id);model.addAttribute("record",t);model.addAttribute("project",service.project(t.getProjectId()));model.addAttribute("assignee",service.user(t.getAssigneeId()));return "tasks/detail";}
     @GetMapping("/new") public String form(@RequestParam(required=false) Long projectId, Model model){TaskForm f=new TaskForm();f.setProjectId(projectId);f.setStatus("NOT_STARTED");f.setPriority("MEDIUM");model.addAttribute("taskForm",f);model.addAttribute("returnProjectId",projectId);choices(model);return "tasks/form";}

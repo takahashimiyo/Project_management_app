@@ -172,3 +172,6 @@ select:focus-visible,input:focus-visible{outline:3px solid #d7893b;outline-offse
  .navigation-ready .sidebar .nav-item{white-space:normal;min-height:48px;font-size:14px}
  .navigation-ready .sidebar-note{display:block;margin-top:12px}
 }
+
+.list-results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}.list-results-toolbar p{margin:0}.export-button{white-space:nowrap}
+@media(max-width:700px){.list-results-toolbar{align-items:flex-start;flex-direction:column}}
