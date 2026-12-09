@@ -48,12 +48,15 @@ public record ListFilter(String completion, String status, String assignee, Stri
     public String selection() { return completion != null ? "incomplete" : status == null ? "" : status; }
     public boolean active() { return completion != null || status != null || assignee != null || due != null || client != null || manager != null; }
     public String exportUrl(String contextPath, boolean task) {
+        return exportUrl(contextPath, task, false);
+    }
+    public String exportUrl(String contextPath, boolean task, boolean excel) {
         var params = new java.util.StringJoiner("&");
         add(params, "completion", completion); add(params, "status", status);
         if (task) { add(params, "assignee", assignee); add(params, "due", due); }
         else { add(params, "client", client); add(params, "manager", manager); }
         String query = params.toString();
-        return contextPath + (task ? "/tasks/export" : "/projects/export") + (query.isEmpty() ? "" : "?" + query);
+        return contextPath + (task ? "/tasks/export" : "/projects/export") + (excel ? ".xlsx" : "") + (query.isEmpty() ? "" : "?" + query);
     }
     private static void add(java.util.StringJoiner params, String name, String value) {
         if (value != null) params.add(name + "=" + java.net.URLEncoder.encode(value, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20"));

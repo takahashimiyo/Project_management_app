@@ -39,6 +39,7 @@ public class ProjectController {
             filter=com.kumitate.dto.ListFilter.from(request,false);
             model.addAttribute("projects",service.filtered(filter, actor.getId()));
             model.addAttribute("exportUrl",filter.exportUrl(request.getContextPath(),false));
+            model.addAttribute("excelExportUrl",filter.exportUrl(request.getContextPath(),false,true));
             model.addAttribute("total",service.total());
             model.addAttribute("progress",service.allTasks().stream().collect(Collectors.groupingBy(t -> t.getProjectId(), Collectors.collectingAndThen(Collectors.toList(),ProjectService::progress))));
         }
@@ -61,6 +62,21 @@ public class ProjectController {
         } catch (org.springframework.dao.DataAccessException | IllegalStateException ex) {
             return com.kumitate.service.CsvExport.error(false, request.getContextPath(), "projects");
         }
+    }
+    @GetMapping("/export.xlsx") @org.springframework.transaction.annotation.Transactional(readOnly=true)
+    public org.springframework.http.ResponseEntity<byte[]> exportExcel(jakarta.servlet.http.HttpServletRequest request, @AuthenticationPrincipal KumitateUser actor) {
+        com.kumitate.dto.ListFilter filter;
+        java.util.List<com.kumitate.service.ExportData.ProjectRow> rows;
+        try {
+            filter = com.kumitate.dto.ListFilter.from(request, false);
+            rows = com.kumitate.service.ExportData.projects(service, filter, actor.getId());
+        } catch (IllegalArgumentException ex) {
+            return com.kumitate.service.ExcelExport.error(true, request.getContextPath(), "projects");
+        } catch (org.springframework.dao.DataAccessException | IllegalStateException ex) {
+            return com.kumitate.service.ExcelExport.error(false, request.getContextPath(), "projects");
+        }
+        try { return com.kumitate.service.ExcelExport.response("projects", com.kumitate.service.ExcelExport.projects(rows)); }
+        catch (RuntimeException ex) { return com.kumitate.service.ExcelExport.error(false, request.getContextPath(), "projects"); }
     }
     @GetMapping("/{id}") @org.springframework.transaction.annotation.Transactional(readOnly=true)
     public String detail(@PathVariable Long id, @RequestParam(defaultValue="detail") String tab, jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response, Model model){
