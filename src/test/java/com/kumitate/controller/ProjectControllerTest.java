@@ -30,6 +30,40 @@ class ProjectControllerTest {
     @Autowired MockMvc mvc;
     @MockitoBean ProjectService service; @MockitoBean UserMapper users; @MockitoBean UserDetailsService details; @MockitoBean AccountRevisions revisions;
     KumitateUser principal(String role){User u=new User();u.setId(1L);u.setName("名前");u.setUsername("test");u.setRole(role);u.setPasswordHash("hash");when(users.findById(1L)).thenReturn(u);return new KumitateUser(u);}
+    @Test void ganttInitialScrollUsesServerDayForPeriodBoundaries() throws Exception {
+        var today=LocalDate.now(java.time.ZoneId.of("Asia/Tokyo"));
+        var auth=user(principal("USER"));
+        Project p=new Project(); p.setId(42L); p.setName("基準日"); p.setStatus("IN_PROGRESS");
+        when(service.get(42L)).thenReturn(p);
+        LocalDate[][] periods={{today.minusDays(2),today.plusDays(2)}, {today,today.plusDays(2)},
+            {today.minusDays(2),today}, {today.plusDays(1),today.plusDays(2)}, {today.minusDays(2),today.minusDays(1)}};
+        String[] positions={"within","within","within","before","after"};
+        for(int i=0;i<periods.length;i++) {
+            p.setStartDate(periods[i][0]); p.setDueDate(periods[i][1]);
+            String html=mvc.perform(get("/projects/42/schedule").with(auth)).andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("data-today-position=\""+positions[i]+"\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/js/gantt-today.js")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("関連タスクはありません。")))
+                .andReturn().getResponse().getContentAsString();
+            assertTrue(html.contains("title=\""+p.getStartDate()+"\""));
+            assertTrue(html.contains("title=\""+p.getDueDate()+"\""));
+            if(i<3) assertTrue(html.matches("(?s).*class=\"gantt-day [^\"]*today[^\"]*\" title=\""+today+"\".*"));
+            else assertTrue(html.contains("今日はプロジェクト期間外です。"));
+        }
+    }
+    @Test void ganttInitialScrollKeepsAxisWithEmptyFilteredRowsAcrossLeapYear() throws Exception {
+        Project p=new Project(); p.setId(42L); p.setName("閏日"); p.setStatus("IN_PROGRESS");
+        p.setStartDate(LocalDate.parse("2024-02-28")); p.setDueDate(LocalDate.parse("2024-03-01"));
+        User outside=new User(); outside.setId(7L); outside.setName("担当外");
+        when(service.get(42L)).thenReturn(p); when(service.manager(7L)).thenReturn(outside);
+        mvc.perform(get("/projects/42").with(user(principal("USER"))).param("tab","gantt").param("assigneeId","7"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("data-today-position=\"after\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("title=\"2024-02-29\"")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("表示タスク 0件 / 全0件")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("assigneeId=7")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("/js/gantt-today.js")));
+    }
     @Test @EnabledIfEnvironmentVariable(named="KUMITATE_GANTT_BENCH",matches="true")
     void measureLongGanttRendering() throws Exception {
         var start=LocalDate.of(2026,1,1); var auth=user(principal("ADMIN"));
