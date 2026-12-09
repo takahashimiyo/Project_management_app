@@ -199,7 +199,7 @@ class HomeControllerTest {
         User record = new User(); record.setId(1L); record.setUsername("member"); record.setName("<名前>"); record.setRole("ADMIN"); record.setPasswordHash(encoder.encode(password)); when(mapper.findById(1L)).thenReturn(record);
         when(users.loadUserByUsername("member")).thenReturn(new KumitateUser(record));
         MockHttpSession original = new MockHttpSession(); String previous = original.getId();
-        var result = mvc.perform(post("/login").session(original).with(csrf()).param("username", " MEMBER ").param("password", password))
+        var result = mvc.perform(post("/login").session(original).with(request -> { request.setRequestedSessionId(previous); return request; }).with(csrf()).param("username", " MEMBER ").param("password", password))
             .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/dashboard")).andReturn();
         MockHttpSession session = (MockHttpSession) result.getRequest().getSession(false);
         assertNotEquals(previous, session.getId());
