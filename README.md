@@ -2,7 +2,7 @@
 
 空間デザイン会社のディレクターと制作スタッフが、案件・タスク・納期・進捗を共有する制作進行管理アプリです。情報の分散や期限の見落としを減らすことを目指した卒業制作です。対象ユーザー・市場・提供価値は当初の企画仮説であり、利用者調査による効果の実証を意味しません。
 
-当初計画は17日・85時間、その後Day 24までの計画に拡張しました。いずれも計画値で、実績工数ではありません。制作者が範囲・優先度とガント改善の方式を判断し、AIを調査・実装・検証支援に活用しました。ガントのA案採用と品質管理の経緯は[品質管理報告書](documents/Kumitate_quality_report.html)にまとめています。
+当初計画は17日・85時間、その後Day 26までの計画に拡張しました。いずれも計画値で、実績工数ではありません。制作者が範囲・優先度とガント改善の方式を判断し、AIを調査・実装・検証支援に活用しました。ガントのA案採用と品質管理の経緯は[品質管理報告書](documents/Kumitate_quality_report.html)にまとめています。
 
 ## 主な機能・画面
 
@@ -39,7 +39,15 @@ docker compose up -d --wait
 
 ブラウザで `http://localhost:8080/` を開きます。アプリはローカル127.0.0.1で待ち受けます。初回はテーブルと利用者の準備が必要で、SQL自動初期化は無効です。空DBでのスキーマ作成・開発データ投入、または初期管理者生成の手順は、下記「Day 2 データベース」「空DBでの初期管理者」を確認してください。既存データのあるDBへのサンプル投入や初期化は行わず、2方式を併用しないでください。停止はアプリでCtrl+C後に `docker compose stop`、データはボリュームに残ります。
 
-通常のビルド・テストは `.\mvnw.cmd verify`。実DBを含む全件回帰は、専用DB・専用アカウントを準備して `scripts/test-dedicated-db.ps1` を使います。DB操作や環境準備の条件は下記の詳細手順を参照してください。今回の資料整理では起動・DB接続・テストを実行していません。
+通常のビルド・テストは `.\mvnw.cmd verify`。実DBを含む全件回帰は、専用DB・専用アカウントを準備して `scripts/test-dedicated-db.ps1` を使います。DB操作や環境準備の条件は下記の詳細手順を参照してください。Day 23の資料整理時は起動・DB接続・テストを実行していません。Day 25の変更後回帰は専用DBで実施しました。
+
+## UI／UXブラッシュアップ
+
+既存のブランドを維持し、ログイン背景、ボタン・リンク、ダッシュボード、一覧行、案件進捗バーに控えめな動きを加えました。ログイン背景は15本を約3.1秒で一度再生し、動き軽減設定では背景・カード・進捗バーのアニメーションを適用しません。ボタン・リンクと一覧行のtransitionは動き軽減設定でも適用されます。
+
+長い名称を折り返し、ダッシュボードの納期、タスク一覧の8見出し、プロジェクト詳細の関連タスクの納期・状態を読みやすくしました。対象範囲と詳細は[仕様書v1.4](documents/Kumitate_仕様書_v1.4.html)と[デザインガイド](documents/Kumitate_design_guideline_final.html)を参照してください。
+
+完成版資料の最終本人確認は40/40件OK、NG・対象外・未確認各0件でした。PC幅・狭幅のHTML表示、印刷プレビュー、目次・リンク・画像を制作者が確認しました。UI変更後の専用DB全件回帰は133件成功、失敗・エラー・スキップ各0、Surefire XML 41件、BUILD SUCCESS。専用DB3表の行数・全行指紋は回帰前後で一致しました。本人確認は初回70/70、追加修正後14/16（NG1・未確認1）、タスク一覧最終10/10、関連タスク最終13/13で、工程間の件数は合算しません。ガント縦線の過去の一部欠落は原因未特定で、一時画面では再現せず、最新画面では制作者が正常表示を確認しました。ガントは変更せず経過観察とします。Safari実ブラウザ・スマートフォン実機・スクリーンリーダー実動作は未確認です。
 
 ## 品質・制約
 
@@ -49,11 +57,11 @@ docker compose up -d --wait
 
 ## 資料
 
-Day 23の資料整理は正式完了し、制作者による最終本人確認は8/8件でした。仕様書v1.3は18章に再構成し、DB設計書v1.2を詳細化。サイトマップ、デザインガイド、品質管理報告書、制作成果概要を含む完成版HTML6資料を整備しました。旧版と設計素材は原本として保持しています。次工程はDay 24の発表準備（予定5時間）です。詳細な経緯は[開発計画](DEVELOPMENT_PLAN.md)を参照してください。
+Day 23の資料整理は正式完了し、制作者による最終本人確認は8/8件でした。仕様書v1.3は18章に再構成し、DB設計書v1.2を詳細化。サイトマップ、デザインガイド、品質管理報告書、制作成果概要を含む完成版HTML6資料を整備しました。旧版と設計素材は原本として保持しています。Day 24・25のUIブラッシュアップ・総合検証・資料更新は正式完了し、アプリケーションの実装・検証・設計資料整理が完了しました。全26日中25日が正式完了し、Day 26の卒業制作発表準備（予定5時間）は未着手です。詳細な経緯は[開発計画](DEVELOPMENT_PLAN.md)を参照してください。
 
-- 完成版：[仕様書 v1.3](documents/Kumitate_仕様書_v1.3.html)／[DB設計書 v1.2・ER図](documents/Kumitate_DB_design_v1.2.html)／[サイトマップ・URL](documents/Kumitate_sitemap_final.html)／[デザインガイド](documents/Kumitate_design_guideline_final.html)／[品質管理報告書](documents/Kumitate_quality_report.html)／[制作成果概要](documents/Kumitate_project_summary.html)
+- 完成版：[仕様書 v1.4](documents/Kumitate_仕様書_v1.4.html)／[DB設計書 v1.2・ER図](documents/Kumitate_DB_design_v1.2.html)／[サイトマップ・URL](documents/Kumitate_sitemap_final.html)／[デザインガイド](documents/Kumitate_design_guideline_final.html)／[品質管理報告書](documents/Kumitate_quality_report.html)／[制作成果概要](documents/Kumitate_project_summary.html)
 - 当初企画：[企画提案書](documents/Kumitate_proposal.html)／[市場調査](documents/Kumitate_Market_Research.html)／[ペルソナ・ジャーニー](documents/Kumitate_persona.html)
-- 過去版：[仕様書 v1.2](documents/Kumitate_仕様書_v1.2.html)／[DB設計書 v1.1](documents/Kumitate_DB_design_v1.1.html)／[当初サイトマップ](documents/Kumitate_sitemap.html)／[当初デザインガイド](documents/Kumitate_design_guideline.html)
+- 過去版：[仕様書 v1.3](documents/Kumitate_仕様書_v1.3.html)／[仕様書 v1.2](documents/Kumitate_仕様書_v1.2.html)／[DB設計書 v1.1](documents/Kumitate_DB_design_v1.1.html)／[当初サイトマップ](documents/Kumitate_sitemap.html)／[当初デザインガイド](documents/Kumitate_design_guideline.html)
 - 原本：[ワイヤーフレーム](wireframe/)／[デザインカンプ](Kumitate_design_comps_16screens_PNG/)／[ロゴ](logo/)／[Day 13ダッシュボード資料](documents/dashboard_revision/)／[一覧画面改修資料](documents/list_revision/)
 - 各工程の経緯・残課題：[DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)
 

@@ -18,6 +18,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #d7893b;outline-offset:3p
 .project-tasks{margin-top:20px}
 .project-tasks-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .project-tasks-heading h2{margin:0}
+.project-tasks th { white-space:nowrap; overflow-wrap:normal; }
+.project-tasks th:nth-child(2) { min-width:7em; }
+.project-tasks td:nth-child(3), .project-tasks td:nth-child(4) { white-space:nowrap; overflow-wrap:normal; }
 @media(max-width:700px){.project-list-page table,.project-tasks table{min-width:0;display:block}.project-list-page thead,.project-tasks thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.project-list-page tbody,.project-list-page tr,.project-tasks tbody,.project-tasks tr{display:block}.project-list-page tr,.project-tasks tr{padding:12px;border-bottom:1px solid #dce7e7}.project-list-page td,.project-tasks td{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;padding:5px;border:0}.project-list-page td:before,.project-tasks td:before{color:#627c83;font-weight:700}.project-list-page td:nth-child(1):before{content:'案件名'}.project-list-page td:nth-child(2):before{content:'クライアント名'}.project-list-page td:nth-child(3):before{content:'担当者'}.project-list-page td:nth-child(4):before{content:'開始日'}.project-list-page td:nth-child(5):before{content:'納期'}.project-list-page td:nth-child(6):before{content:'状態'}.project-list-page td:nth-child(7):before{content:'進捗率'}.project-list-page td:nth-child(8):before{content:'操作'}.project-tasks td:nth-child(1):before{content:'タスク名'}.project-tasks td:nth-child(2):before{content:'担当者'}.project-tasks td:nth-child(3):before{content:'納期'}.project-tasks td:nth-child(4):before{content:'状態'}}
 .task-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
 .task-description { grid-column: 1 / -1; }
@@ -176,3 +179,52 @@ select:focus-visible,input:focus-visible{outline:3px solid #d7893b;outline-offse
 .list-results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}.list-results-toolbar p{margin:0}.export-actions{display:flex;gap:8px;flex-wrap:wrap}.export-button{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 @media(max-width:700px){.list-results-toolbar{align-items:stretch;flex-direction:column}.export-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.export-button{padding:9px 8px}}
 @media(max-width:340px){.export-actions{grid-template-columns:1fr}}
+
+/* タスク一覧の優先度見出しと、納期一覧の表示幅を限定して調整する。 */
+.task-list-table th { white-space:nowrap; overflow-wrap:normal; }
+.due-section .dashboard-rows li > div:first-child { flex:1 1 0; min-width:0; }
+.due-section .dashboard-rows .row-date { flex:0 0 auto; }
+.due-section .dashboard-rows .row-date time { white-space:nowrap; overflow-wrap:normal; }
+
+/* 共通操作の既存色とフォーカス表示を維持し、変化するプロパティだけを補間する。 */
+.button, .logout, .mobile-menu-toggle, .dashboard-filter button {
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, filter .18s ease;
+}
+.main-content a:not(.button):not(.gantt-bar), .nav-item {
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+/* 一覧表の行を追いやすくする。ガントやカードには適用しない。 */
+.table-wrap > table > tbody > tr {
+  transition: background-color .15s ease;
+}
+.table-wrap > table > tbody > tr:focus-within {
+  background-color: #edf5f6;
+}
+@media (hover: hover) {
+  .table-wrap > table > tbody > tr:hover { background-color: #edf5f6; }
+  .main-content a:not(.button):not(.gantt-bar):not(.summary-card):hover {
+    text-decoration: underline;
+  }
+  .nav-item:not(.active):hover { background-color: #edf5f6; color: #256a80; }
+  .dashboard-filter button:hover { background-color: #edf5f6; }
+}
+
+/* 数値とリンクは隠さず、表示直後から操作できる。 */
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard .summary-card {
+    animation: dashboard-card-arrive .25s ease-out both;
+  }
+  .dashboard .project-progress .progress-track > span {
+    transform-origin: left center;
+    animation: dashboard-progress-grow .5s ease-out both;
+  }
+  @keyframes dashboard-card-arrive {
+    from { transform: translateY(4px); }
+    to { transform: translateY(0); }
+  }
+  @keyframes dashboard-progress-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+}
