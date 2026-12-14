@@ -2,7 +2,11 @@
 
 空間デザイン会社のディレクターと制作スタッフが、案件・タスク・納期・進捗を共有する制作進行管理アプリです。情報の分散や期限の見落としを減らすことを目指した卒業制作です。対象ユーザー・市場・提供価値は当初の企画仮説であり、利用者調査による効果の実証を意味しません。
 
-当初計画は17日・85時間、その後Day 26までの計画に拡張しました。いずれも計画値で、実績工数ではありません。制作者が範囲・優先度とガント改善の方式を判断し、AIを調査・実装・検証支援に活用しました。ガントのA案採用と品質管理の経緯は[品質管理報告書](documents/Kumitate_quality_report.html)にまとめています。
+当初計画は17日・85時間で、その後、追加機能・品質改善・発表準備を含むDay 1〜26の工程へ拡張しました。Dayは工程管理番号であり、実稼働日数ではありません。Day 1〜25のアプリケーション開発は2026年12月10日に正式完了し、全26工程中25工程が完了しました。25/26工程（約96.2%）は工程完了率であり、稼働日数の進捗や工数消化率ではありません。Day 26の発表準備は5時間予定で未着手です。
+
+制作者申告による開発実績は、構想段階からアプリケーション正式完了まで実稼働10日間・1日5時間・計50時間です。企画・市場調査・要件定義・設計・デザイン・実装・追加機能・品質検証・UI／UX改善・完成版設計資料の整備を含み、発表準備は含みません。工程別の実績工数は未計測です。当初計画には発表準備が含まれ、完成版との機能範囲も異なるため、実績と対象範囲が一致しません。
+
+ChatGPTを企画・調査・要件整理・デザイン・レビュー等、Codexを実装・技術調査・検証・資料整備等の支援に活用し、制作者が企画・仕様・優先順位・設計判断、成果物レビュー、改善方針と正式承認を担いました。ガントのA案採用と品質管理の経緯は[品質管理報告書](documents/Kumitate_quality_report.html)にまとめています。
 
 ## 主な機能・画面
 
@@ -57,11 +61,11 @@ docker compose up -d --wait
 
 ## 資料
 
-Day 23の資料整理は正式完了し、制作者による最終本人確認は8/8件でした。仕様書v1.3は18章に再構成し、DB設計書v1.2を詳細化。サイトマップ、デザインガイド、品質管理報告書、制作成果概要を含む完成版HTML6資料を整備しました。旧版と設計素材は原本として保持しています。Day 24・25のUIブラッシュアップ・総合検証・資料更新は正式完了し、アプリケーションの実装・検証・設計資料整理が完了しました。全26日中25日が正式完了し、Day 26の卒業制作発表準備（予定5時間）は未着手です。詳細な経緯は[開発計画](DEVELOPMENT_PLAN.md)を参照してください。
+Day 23の資料整理は正式完了し、制作者による最終本人確認は8/8件でした。仕様書v1.3は18章に再構成し、DB設計書v1.2を詳細化。サイトマップ、デザインガイド、品質管理報告書、制作成果概要を含む完成版HTML6資料を整備しました。旧版と設計素材は原本として保持しています。Day 24・25のUIブラッシュアップ・総合検証・資料更新は正式完了し、アプリケーションの実装・検証・設計資料整理が完了しました。全26工程中25工程が正式完了し、Day 26の卒業制作発表準備（予定5時間）は未着手です。詳細な経緯は[開発計画](DEVELOPMENT_PLAN.md)を参照してください。
 
-- 完成版：[仕様書 v1.4](documents/Kumitate_仕様書_v1.4.html)／[DB設計書 v1.2・ER図](documents/Kumitate_DB_design_v1.2.html)／[サイトマップ・URL](documents/Kumitate_sitemap_final.html)／[デザインガイド](documents/Kumitate_design_guideline_final.html)／[品質管理報告書](documents/Kumitate_quality_report.html)／[制作成果概要](documents/Kumitate_project_summary.html)
+- 完成版：[仕様書 v1.5](documents/Kumitate_仕様書_v1.5.html)／[DB設計書 v1.2・ER図](documents/Kumitate_DB_design_v1.2.html)／[サイトマップ・URL](documents/Kumitate_sitemap_final.html)／[デザインガイド](documents/Kumitate_design_guideline_final.html)／[品質管理報告書](documents/Kumitate_quality_report.html)／[制作成果概要](documents/Kumitate_project_summary.html)
 - 当初企画：[企画提案書](documents/Kumitate_proposal.html)／[市場調査](documents/Kumitate_Market_Research.html)／[ペルソナ・ジャーニー](documents/Kumitate_persona.html)
-- 過去版：[仕様書 v1.3](documents/Kumitate_仕様書_v1.3.html)／[仕様書 v1.2](documents/Kumitate_仕様書_v1.2.html)／[DB設計書 v1.1](documents/Kumitate_DB_design_v1.1.html)／[当初サイトマップ](documents/Kumitate_sitemap.html)／[当初デザインガイド](documents/Kumitate_design_guideline.html)
+- 過去版：[仕様書 v1.4](documents/Kumitate_仕様書_v1.4.html)／[仕様書 v1.3](documents/Kumitate_仕様書_v1.3.html)／[仕様書 v1.2](documents/Kumitate_仕様書_v1.2.html)／[DB設計書 v1.1](documents/Kumitate_DB_design_v1.1.html)／[当初サイトマップ](documents/Kumitate_sitemap.html)／[当初デザインガイド](documents/Kumitate_design_guideline.html)
 - 原本：[ワイヤーフレーム](wireframe/)／[デザインカンプ](Kumitate_design_comps_16screens_PNG/)／[ロゴ](logo/)／[Day 13ダッシュボード資料](documents/dashboard_revision/)／[一覧画面改修資料](documents/list_revision/)
 - 各工程の経緯・残課題：[DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)
 
