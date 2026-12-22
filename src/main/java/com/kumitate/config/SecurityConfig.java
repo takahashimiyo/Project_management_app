@@ -12,15 +12,19 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.beans.factory.ObjectProvider;
+import com.kumitate.security.ProductionBasicFilter;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
-    @Bean SecurityFilterChain securityFilterChain(HttpSecurity http, UserMapper users, AccountRevisions revisions) throws Exception {
+    @Bean SecurityFilterChain securityFilterChain(HttpSecurity http, UserMapper users, AccountRevisions revisions, ObjectProvider<ProductionBasicFilter> basicFilter) throws Exception {
+        ProductionBasicFilter filter = basicFilter.getIfAvailable();
+        if (filter != null) http.addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class);
         return http.authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.FORWARD, jakarta.servlet.DispatcherType.ERROR).permitAll()
-                .requestMatchers("/login", "/css/**", "/images/**", "/js/**").permitAll()
+                .requestMatchers("/healthz", "/login", "/css/**", "/images/**", "/js/**").permitAll()
                 .requestMatchers("/users", "/users/**").hasRole("ADMIN")
                 .requestMatchers("/tasks/*/delete").hasRole("ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/projects", "/projects/**").hasRole("ADMIN")

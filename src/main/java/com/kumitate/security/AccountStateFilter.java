@@ -15,6 +15,10 @@ public class AccountStateFilter extends OncePerRequestFilter {
     private final AccountRevisions revisions;
     public AccountStateFilter(UserMapper users, AccountRevisions revisions) { this.users = users; this.revisions = revisions; }
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return request.getRequestURI().equals(request.getContextPath() + "/healthz");
+    }
+    @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
