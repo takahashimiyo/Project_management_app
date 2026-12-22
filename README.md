@@ -393,16 +393,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/seed-dev.ps1
 
 ### 自動テスト専用DB
 
-全件回帰は `kumitate_test` で行います。MySQLコンテナとMaven依存が必要です。初回準備は、既存DB・テストアカウントとの名前重複がなく、既存3 DB（`kumitate`、`kumitate_day2_validation`、`kumitate_day2_fresh_validation`）の各3表がある環境で次を実行します。MySQL管理者の権限を使って新しいDBと専用アカウントを作ります。既に存在するDBや認証情報は上書きしません。
+全件回帰には Docker、Java 21、Maven の依存ファイル、および既存3 DB（`kumitate`、`kumitate_day2_validation`、`kumitate_day2_fresh_validation`）の各3表がある起動中のローカル MySQL コンテナが必要です。VSCode の PowerShell ターミナルで次を実行します。
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-test-db.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-dedicated-db.ps1
 ```
 
-実行スクリプトはローカルMySQLコンテナのポート、専用ユーザーと接続DBを確認してから接続設定・検証フラグを一時設定し、`clean verify` とSurefireの102件以上・失敗／エラー／スキップ0を確認します。テスト専用ユーザーは `kumitate_test` にのみ変更権限を持ち、既存3 DBの各表については定義比較に必要な `id` 列のSELECTとSHOW VIEWだけを持ちます。4 DBの`SHOW CREATE TABLE`を比較し、採番値は除外します。
+スクリプトは新しい一時 MySQL コンテナ、テストデータ、テスト専用証明書と Java の信頼設定を作り、既存3 DBから表定義だけを読み取って比較します。既存のDBやコンテナは変更せず、正常終了時もエラー時も作成した一時環境を後片付けします。`clean verify` の全テストで失敗・エラー・スキップがないことを確認します。証明書の信頼設定はテストの Java プロセスに限定されます。
 
-接続情報 `.env.test-db` とテスト用ユーザーの認証情報 `.env.test-credentials` はGit管理対象外です。内容を表示・共有せず、既存ファイルを上書きしないでください。開発用の認証情報とは別に生成します。初回作成が中断した場合、状態を確認してから空の専用DBに限り `create-test-db.ps1 -ResumeEmpty` で再開できます。自動的に既存DBを再利用・初期化することはありません。
+以前の専用DB用ファイル `.env.test-db` と `.env.test-credentials` はこの手順では不要です。既存ファイルは変更されません。作業を強制終了した場合は一時環境が残ることがあるため、識別を確認せずに削除しないでください。
 
 専用DBのテストデータを明示的に初期状態に戻す場合のみ `scripts/reset-test-db.ps1 -ConfirmReset` を使います。スキーマも再作成する場合は `-RecreateSchema` を追加します。いずれも固定された `kumitate_test` と専用アカウントを検証してから実行し、他DBは対象にしません。以前使っていた `-Validation` による既存分離DBの準備・全回帰手順は過去の運用であり、保護対象DBには実行しません。
 

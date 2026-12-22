@@ -26,11 +26,17 @@ public class ProductionConfig {
         String url = required("SPRING_DATASOURCE_URL");
         String username = required("SPRING_DATASOURCE_USERNAME");
         String password = required("SPRING_DATASOURCE_PASSWORD");
+        return createDataSource(url, username, password);
+    }
+
+    static HikariDataSource createDataSource(String url, String username, String password) {
         HikariDataSource source = new HikariDataSource();
         source.setJdbcUrl(verifiedJdbcUrl(url));
         source.setUsername(username);
         source.setPassword(password);
         source.setMaximumPoolSize(5);
+        source.addDataSourceProperty("connectionTimeZone", "+09:00");
+        source.addDataSourceProperty("forceConnectionTimeZoneToSession", "true");
         return source;
     }
 

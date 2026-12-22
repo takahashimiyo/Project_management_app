@@ -44,4 +44,16 @@ class ProductionJdbcUrlTest {
             assertEquals("VERIFY_IDENTITY", driverUrl.getMainHost().getProperty("sslMode"));
         }
     }
+
+    @Test void productionConnectionPropertiesPreserveTlsAndSetJapanTime() {
+        try (var source = ProductionConfig.createDataSource("jdbc:mysql://localhost/test", "test", "test")) {
+            var properties = source.getDataSourceProperties();
+            assertEquals("+09:00", properties.getProperty("connectionTimeZone"));
+            assertEquals("true", properties.getProperty("forceConnectionTimeZoneToSession"));
+            var driverUrl = ConnectionUrl.getConnectionUrlInstance(source.getJdbcUrl(), properties);
+            assertEquals("VERIFY_IDENTITY", driverUrl.getMainHost().getProperty("sslMode"));
+            assertEquals("+09:00", driverUrl.getMainHost().getProperty("connectionTimeZone"));
+            assertEquals("true", driverUrl.getMainHost().getProperty("forceConnectionTimeZoneToSession"));
+        }
+    }
 }
